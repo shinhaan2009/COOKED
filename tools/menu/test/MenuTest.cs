@@ -75,6 +75,37 @@ public class MenuTest : MonoBehaviour
         yield return null;
     }
 
+    // 주민 앞으로 옮겨 가 말을 걸고, 대화 중에 일시정지해 본다
+    IEnumerator Talk()
+    {
+        VillagerTalk who = FindAnyObjectByType<VillagerTalk>();
+        if (who == null) { Say("FAIL no villager to talk to"); yield break; }
+        var body = Player.GetComponent<CharacterController>();
+        Vector3 home = Player.transform.position;
+        Vector3 at = who.transform.position + who.transform.forward * 1.1f;
+        body.enabled = false;
+        Player.transform.SetPositionAndRotation(at + Vector3.up * 0.05f, Quaternion.LookRotation(-who.transform.forward));
+        yield return null;
+        body.enabled = true;
+        yield return new WaitForSecondsRealtime(2f);
+        yield return Shot("7_talk_prompt");
+        yield return Tap(Key.E);
+        yield return new WaitForSecondsRealtime(2f);
+        Check($"dialogue opens with {who.name}", Dialogue.Playing);
+        yield return Shot("8_talk");
+        yield return Tap(Key.Escape);
+        yield return Tap(Key.Enter);
+        yield return new WaitForSecondsRealtime(0.3f);
+        Check("Enter on Resume closes pause, dialogue still open", !PauseMenu.Paused && Dialogue.Playing);
+        for (int i = 0; i < 40 && Dialogue.Playing; i++) { yield return Tap(Key.E); yield return new WaitForSecondsRealtime(0.4f); }
+        Check($"dialogue ends, control locked {PlayerControl.Locked}", !Dialogue.Playing && !PlayerControl.Locked);
+        body.enabled = false;
+        Player.transform.position = home;
+        yield return null;
+        body.enabled = true;
+        yield return new WaitForSecondsRealtime(1.5f);
+    }
+
     IEnumerator Start()
     {
         if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
@@ -99,6 +130,8 @@ public class MenuTest : MonoBehaviour
         yield return Until("WesternVillage");
         yield return new WaitForSecondsRealtime(3f);
 
+        yield return Talk();
+
         foreach (string place in new[] { "WesternVillage", "Restaurant" })
         {
             if (place == "Restaurant") { SceneTravel.Go(place); yield return Until(place); yield return new WaitForSecondsRealtime(3f); }
@@ -121,6 +154,7 @@ public class MenuTest : MonoBehaviour
             yield return Click("Resume");
             Check($"{place}: click resumes", !PauseMenu.Paused && Time.timeScale == 1f);
         }
+        yield return null;
         float worst = 0f, sum = 0f; int frames = 0;
         for (float t = 0f; t < 4f; t += Time.unscaledDeltaTime) { worst = Mathf.Max(worst, Time.unscaledDeltaTime); sum += Time.unscaledDeltaTime; frames++; yield return null; }
         Say($"restaurant {frames / sum:0} fps, worst frame {worst * 1000f:0} ms");
