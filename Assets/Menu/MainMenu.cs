@@ -15,6 +15,7 @@ public class MainMenu : MenuPages
     void Start()
     {
         PlayerHealth.ForgetRestart();                       // 새 게임은 처음 자리에서 시작한다
+        Objectives.Clear();                                 // 하던 게임의 목표가 메뉴에 남지 않게
         ShowFirst();
     }
 
