@@ -129,7 +129,7 @@ public class PlayerCigar : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+        if (Keyboard.current != null && !PlayerControl.Locked && Keyboard.current.cKey.wasPressedThisFrame)
         {
             if (puffing != null) StopPuff();
             StartCoroutine(cigar == null ? LightUp() : TossAway());
@@ -142,6 +142,7 @@ public class PlayerCigar : MonoBehaviour
     // 애니메이션이 자세를 정한 뒤에 몸의 젖힘을 더한다
     void LateUpdate()
     {
+        if (Time.deltaTime <= 0f) return;                    // 시간이 멈추면 애니메이션이 자세를 다시 쓰지 않아 젖힘이 쌓인다
         bool aiming = weapon != null && weapon.Aiming;
         lean = Mathf.MoveTowards(lean, aiming ? 0f : leanTarget, 14f * Time.deltaTime);
         if (lean > 0.01f) body.rotation = Quaternion.AngleAxis(-lean, transform.right) * body.rotation;

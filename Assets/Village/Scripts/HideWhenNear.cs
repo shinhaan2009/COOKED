@@ -35,8 +35,15 @@ public class HideWhenNear : MonoBehaviour
         if (inside != hidden) Apply(inside);
     }
 
+    /// <summary>참이면 숨긴 것을 모두 보인다. 컷신에서 벽을 바깥에서 비출 때 쓴다.</summary>
+    public static bool ShowAll { get; set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Clear() => ShowAll = false;
+
     bool IsInside()
     {
+        if (ShowAll) return false;
         Bounds zone = new Bounds(zoneCenter, zoneSize);
         if (target != null && zone.Contains(target.position)) return true;
         if (view == null) return false;

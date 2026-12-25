@@ -64,11 +64,29 @@ public class VillageCamera : MonoBehaviour
     // 트인 곳에서 옆으로 따라가는 비율
     const float OpenSideFollow = 0.92f;
 
+    // 대화 구도: 바뀌는 데 걸리는 시간, 대화창에 가리지 않게 아래쪽을 바라보는 정도 (m)
+    const float WatchSmoothTime = 0.35f;
+    const float WatchLookDown = 0.3f;
+
+    Transform watched;      // 대상과 함께 비출 상대
+    float watchDistance;
+    float watching;         // 0이면 평소, 1이면 대화 구도
+    float watchVelocity;
+
     Vector3 focus;
     Vector3 velocity;
     float zoom;             // 지금 거리
     float targetZoom;       // 스크롤로 정한 거리
     float zoomVelocity;
+
+    /// <summary>StopWatching을 부를 때까지 대상과 other를 함께 가까이서 비춘다. 그동안 스크롤은 쓰지 않는다.</summary>
+    public void Watch(Transform other, float fromDistance)
+    {
+        watched = other;
+        watchDistance = fromDistance;
+    }
+
+    public void StopWatching() => watched = null;
 
     void Start()
     {
@@ -89,9 +107,12 @@ public class VillageCamera : MonoBehaviour
         if (target == null || Time.deltaTime <= 0f) return;
 
         // 비율로 바꿔야 가까울 때와 멀 때 한 칸의 느낌이 같다
-        targetZoom = Mathf.Clamp(targetZoom * Mathf.Pow(1f - zoomStep, ReadScroll()), minDistance, maxDistance);
-        zoom = Mathf.SmoothDamp(zoom, targetZoom, ref zoomVelocity, zoomSmoothTime);
-        focus = Vector3.SmoothDamp(focus, target.position, ref velocity, smoothTime);
+        bool watch = watched != null;
+        if (!watch) targetZoom = Mathf.Clamp(targetZoom * Mathf.Pow(1f - zoomStep, ReadScroll()), minDistance, maxDistance);
+        watching = Mathf.SmoothDamp(watching, watch ? 1f : 0f, ref watchVelocity, WatchSmoothTime);
+        // 대화 구도에서 돌아올 때도 천천히 물러난다
+        zoom = Mathf.SmoothDamp(zoom, watch ? Mathf.Min(watchDistance, targetZoom) : targetZoom, ref zoomVelocity, Mathf.Lerp(zoomSmoothTime, WatchSmoothTime, watch ? 1f : watching * 2f));
+        focus = Vector3.SmoothDamp(focus, watch ? (target.position + watched.position) * 0.5f : target.position, ref velocity, Mathf.Lerp(smoothTime, WatchSmoothTime, watch ? 1f : watching));
         Place();
     }
 
@@ -109,7 +130,7 @@ public class VillageCamera : MonoBehaviour
     {
         // 0이면 가장 확대, 1이면 기본 구도. 기본보다 멀어지면 같은 각도로 물러난다
         float t = Mathf.InverseLerp(Mathf.Min(minDistance, distance - 0.01f), distance, zoom);
-        float look = Mathf.Lerp(NearLookHeight + focus.y, lookHeight, t);
+        float look = Mathf.Lerp(NearLookHeight + focus.y, lookHeight, t) - WatchLookDown * watching;
         float up = Mathf.Lerp(NearHeight + focus.y, height, t) + (height - lookHeight) * Mathf.Max(zoom / distance - 1f, 0f);
         // 건물 사이에서는 0, 농장에서는 1
         float open = Mathf.InverseLerp(openStart, openEnd, focus.z - zoom);
