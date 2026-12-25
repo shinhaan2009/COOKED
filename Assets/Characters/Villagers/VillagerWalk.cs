@@ -55,9 +55,25 @@ public class VillagerWalk : MonoBehaviour
     float nextChat, nextLine;
     int linesLeft;
 
+    /// <summary>총소리에 놀라거나 달아나는 중인가.</summary>
+    public bool Upset => running || state == State.Startled;
+
+    /// <summary>플레이어와 이야기하는 동안 하던 일을 멈추고 마주 보게 한다.</summary>
+    public void Engage(bool engaged)
+    {
+        villager.Engaged = engaged;
+        if (engaged) EndChat();
+        else
+        {
+            nextGreet = Time.time + GreetAgain;
+            stateEnd = Mathf.Max(stateEnd, Time.time + 2f);      // 말이 끝나자마자 돌아서지 않는다
+        }
+    }
+
+    void Awake() => villager = GetComponent<Villager>();
+
     void Start()
     {
-        villager = GetComponent<Villager>();
         animator = GetComponent<Animator>();
         if (places.Length < 2 || !NavMesh.SamplePosition(transform.position, out NavMeshHit start, 1.5f, NavMesh.AllAreas))
         {
@@ -124,10 +140,10 @@ public class VillagerWalk : MonoBehaviour
             turned = partner != null ? TurnTo(partner.transform.position - transform.position, Facing) : 0f;
             if (leads) Converse();
         }
-        else if (villager.IsTalking || state == State.Greeting)
+        else if (villager.IsTalking || villager.Engaged || state == State.Greeting)
         {
-            if (villager.Noticing) turned = TurnTo(villager.Player.position - transform.position, GreetView);
-            if (state == State.Greeting && Time.time > stateEnd && !villager.IsTalking)
+            if (villager.Noticing) turned = TurnTo(villager.Player.position - transform.position, villager.Engaged ? Facing : GreetView);
+            if (state == State.Greeting && Time.time > stateEnd && !villager.IsTalking && !villager.Engaged)
             {
                 nextGreet = Time.time + GreetAgain;
                 state = State.Walking;

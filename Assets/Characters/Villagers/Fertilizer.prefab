@@ -57,6 +57,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 52e1c4f9a50c4623b0490274e2fba162, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5300000000000000007}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 52e1c4f9a50c4623b0490274e2fba162, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5300000000000000009}
   m_SourcePrefab: {fileID: 100100000, guid: 52e1c4f9a50c4623b0490274e2fba162, type: 3}
 --- !u!1 &4993375135162383696 stripped
 GameObject:
@@ -116,3 +119,19 @@ MonoBehaviour:
   places: []
   walkSpeed: 0.55
   restTime: {x: 6, y: 13}
+--- !u!114 &5300000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4993375135162383696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5cb2feac164052593adeb3e35dec26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prompt: Talk
+  reach: 1.9
+  labelHeight: 1.75
+  lines: {fileID: 4900000, guid: fc79a9d19c230a3efb22a6cb5afabb64, type: 3}

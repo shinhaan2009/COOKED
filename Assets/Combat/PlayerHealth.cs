@@ -26,6 +26,7 @@ public class PlayerHealth : MonoBehaviour
     const float RetryDelay = 1.2f;                          // 쓰러진 직후에 누른 키로 바로 넘어가지 않게
 
     static Vector3? restartPosition;
+    static string restartScene;                             // 다른 씬으로 넘어가면 앞 씬의 자리는 쓰지 않는다
     static float restartYaw;
 
     PlayerStats stats;
@@ -46,9 +47,13 @@ public class PlayerHealth : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Clear() => restartPosition = null;
 
-    /// <summary>다음에 다시 시작할 자리를 정한다.</summary>
-    public static void SetRestart(Vector3 position, float yaw)
+    /// <summary>정해 둔 자리를 잊는다. 새 게임을 시작할 때 부른다.</summary>
+    public static void ForgetRestart() => restartPosition = null;
+
+    /// <summary>쓰러졌을 때 다시 시작할 자리를 정한다. 이 씬에서만 쓰인다.</summary>
+    public void SetRestart(Vector3 position, float yaw)
     {
+        restartScene = gameObject.scene.path;
         restartPosition = position;
         restartYaw = yaw;
     }
@@ -58,7 +63,7 @@ public class PlayerHealth : MonoBehaviour
         stats = GetComponent<PlayerStats>();
         controller = GetComponent<CharacterController>();
         face = GetComponentInChildren<TomatoFace>();
-        if (restartPosition is not Vector3 place) return;
+        if (restartPosition is not Vector3 place || restartScene != gameObject.scene.path) return;
         controller.enabled = false;                         // 켜져 있으면 옮긴 자리를 되돌린다
         transform.SetPositionAndRotation(place, Quaternion.Euler(0f, restartYaw, 0f));
         controller.enabled = true;
@@ -83,7 +88,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (IsDead)
         {
-            if (CanRestart && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) Restart();
+            if (CanRestart && Time.timeScale > 0f && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) Restart();
             return;
         }
         if (push.sqrMagnitude < 0.01f) return;

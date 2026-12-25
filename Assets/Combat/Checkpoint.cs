@@ -6,7 +6,8 @@ public class Checkpoint : MonoBehaviour
 {
     void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponentInParent<PlayerHealth>() != null) PlayerHealth.SetRestart(transform.position, transform.eulerAngles.y);
+        var player = other.GetComponentInParent<PlayerHealth>();
+        if (player != null) player.SetRestart(transform.position, transform.eulerAngles.y);
     }
 
     void OnDrawGizmos()

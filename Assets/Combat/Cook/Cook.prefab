@@ -77,7 +77,7 @@ MonoBehaviour:
   freshnessReward: 15
   sightDistance: 9
   hearDistance: 22
-  chaseSpeed: 1.2
+  chaseSpeed: 1.9
   damage: 20
   attackDistance: 1.45
   attackReach: 1.65

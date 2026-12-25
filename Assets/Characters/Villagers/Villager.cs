@@ -44,6 +44,8 @@ public class Villager : MonoBehaviour
     /// <summary>플레이어가 가까이 있어 알아본 상태인가.</summary>
     public bool Noticing => noticing;
     public Transform Player => player;
+    /// <summary>플레이어와 대화 중인가. 대사 사이의 쉬는 동안에도 참이다.</summary>
+    public bool Engaged { get; set; }
 
     /// <summary>정해진 시간 동안 손짓하며 말한다.</summary>
     public void Talk(float seconds) => talkUntil = Time.time + seconds;

@@ -25,8 +25,8 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] float hearDistance = 22f;
 
     [Header("싸우기")]
-    [Tooltip("쫓아가는 속도 (m/s). 플레이어는 1.0, 조준하면 0.6이다")]
-    [SerializeField, Min(0.1f)] float chaseSpeed = 1.2f;
+    [Tooltip("쫓아가는 속도 (m/s). 플레이어는 2.4, 조준하면 1.0이다")]
+    [SerializeField, Min(0.1f)] float chaseSpeed = 1.9f;
     [SerializeField, Min(0f)] float damage = 20f;
     [Tooltip("이 거리에서 식칼을 들어 올린다 (m)")]
     [SerializeField, Min(0.5f)] float attackDistance = 1.45f;
@@ -70,6 +70,15 @@ public class Enemy : MonoBehaviour
     public static event Action<Enemy> Died;
     /// <summary>씬에 살아 있는 적.</summary>
     public static IReadOnlyList<Enemy> All => all;
+    /// <summary>참이면 아무도 플레이어를 알아보지 못하고, 맞지도 않는다. 쫓던 적은 제자리로 돌아간다. 이야기 장면에서 쓴다.</summary>
+    public static bool Unaware { get; set; }
+
+    /// <summary>center에서 radius(m) 안에 있는 적이 바로 덤빈다. 가까운 동료에게도 번진다.</summary>
+    public static void Alarm(Vector3 center, float radius)
+    {
+        foreach (Enemy enemy in all.ToArray())
+            if (enemy.agent != null && Flat(enemy.transform.position - center).magnitude < radius) enemy.Notice();
+    }
 
     public float SweetnessReward => sweetnessReward;
     public float FreshnessReward => freshnessReward;
@@ -82,6 +91,7 @@ public class Enemy : MonoBehaviour
         all.Clear();
         nextTurn = 0f;
         Died = null;
+        Unaware = false;
     }
 
     void Awake()
@@ -134,7 +144,7 @@ public class Enemy : MonoBehaviour
     /// <summary>총알 등에 맞는다. 쓰러뜨렸으면 true.</summary>
     public bool TakeHit(float amount)
     {
-        if (state == State.Dead) return false;
+        if (state == State.Dead || Unaware) return false;
         health = Mathf.Max(0f, health - amount);
         bar.Show(health / maxHealth);
         if (health <= 0f)
@@ -158,7 +168,7 @@ public class Enemy : MonoBehaviour
         stateTime += Time.deltaTime;
         float goalSpeed = 0f;
         Vector3 toPlayer = player != null ? Flat(player.transform.position - transform.position) : Vector3.forward * 1000f;
-        bool playerAlive = player != null && !player.IsDead;
+        bool playerAlive = player != null && !player.IsDead && !Unaware;
 
         switch (state)
         {
@@ -227,7 +237,7 @@ public class Enemy : MonoBehaviour
 
     void Notice()
     {
-        if (state != State.Waiting && state != State.Returning) return;
+        if (Unaware || state != State.Waiting && state != State.Returning) return;
         Enter(State.Chasing);
         // 가까이 있는 동료도 함께 덤빈다
         foreach (Enemy other in all)
@@ -236,7 +246,7 @@ public class Enemy : MonoBehaviour
 
     void OnShot(Vector3 from, Vector3 to)
     {
-        if (agent != null && state == State.Waiting && Flat(from - transform.position).magnitude < hearDistance && FindPath()) Notice();
+        if (agent != null && !Unaware && state == State.Waiting && Flat(from - transform.position).magnitude < hearDistance && FindPath()) Notice();
     }
 
     // ---- 쫓아가기 ----

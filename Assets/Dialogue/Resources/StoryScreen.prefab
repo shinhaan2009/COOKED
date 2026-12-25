@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 1002}
+  m_Layer: 0
+  m_Name: StoryScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2497fb502d7a74dfde5edf14f9bab1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  font: {fileID: 12800000, guid: cbc47a441b40f90d152cd59d4ee8092d, type: 3}
+  dialogueBack: {fileID: 21300000, guid: 6c237e0c2edef892aa69af82a2692bef, type: 3}
+  objectiveBack: {fileID: 21300000, guid: b9dd3fbb7b5b7b4a41351f80163d4d4b, type: 3}
+  key: {fileID: 21300000, guid: 2f3ec0e87cfa6de57c72d7f95be95099, type: 3}
+  marker: {fileID: 21300000, guid: 42dd8013d26abb76ed611ef534498438, type: 3}
+  arrow: {fileID: 21300000, guid: c5d8c5567eaf92ab0c598e10290f8588, type: 3}
+  textColor: {r: 0.92, g: 0.87, b: 0.78, a: 1}
+  nameColor: {r: 0.93, g: 0.66, b: 0.3, a: 1}

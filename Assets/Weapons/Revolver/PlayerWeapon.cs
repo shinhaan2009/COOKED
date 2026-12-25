@@ -88,7 +88,7 @@ public class PlayerWeapon : MonoBehaviour
     void Update()
     {
         Restore();
-        Aiming = weapon != null && Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
+        Aiming = weapon != null && !PlayerControl.Locked && Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
         if (Aiming)
         {
             target = CursorPoint();
@@ -99,7 +99,7 @@ public class PlayerWeapon : MonoBehaviour
         }
         else
         {
-            movement.StopFacing();
+            if (!PlayerControl.Locked) movement.StopFacing();      // 대화나 연출이 정한 방향은 그대로 둔다
             firePressed = false;
         }
 
