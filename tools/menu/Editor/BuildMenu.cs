@@ -81,6 +81,16 @@ public static class BuildMenu
         foreach (Transform child in Children("Dining hall"))
             if (!props.Contains(child.name)) UnityEngine.Object.DestroyImmediate(child.gameObject);
 
+        // 벽의 밝은 조명 기구가 제목보다 눈에 띄지 않게 끈다. 이 씬에서만 재질을 바꾼다
+        foreach (Renderer wall in GameObject.Find("HallWall").GetComponentsInChildren<Renderer>())
+        {
+            Material[] skins = wall.sharedMaterials;
+            Material dark = skins.FirstOrDefault(m => m != null && m.name.Contains("Walnut"));
+            for (int i = 0; dark != null && i < skins.Length; i++)
+                if (skins[i] != null && skins[i].name.Contains("Glow")) skins[i] = dark;
+            wall.sharedMaterials = skins;
+        }
+
         // 접시만 밝고 나머지는 문 닫은 뒤처럼 어둡다
         foreach (Transform child in Children("Lights"))
         {
@@ -105,9 +115,9 @@ public static class BuildMenu
         Camera view = Camera.main;
         foreach (MonoBehaviour script in view.GetComponents<MonoBehaviour>())
             if (!(script is UniversalAdditionalCameraData)) UnityEngine.Object.DestroyImmediate(script);
-        view.transform.position = new Vector3(-0.74f, 1.36f, 10.35f);
-        view.transform.rotation = Quaternion.LookRotation(new Vector3(-0.74f, 1.22f, 13f) - view.transform.position);
-        view.fieldOfView = 34f;
+        view.transform.position = new Vector3(-0.7f, 1.36f, 10.35f);
+        view.transform.rotation = Quaternion.LookRotation(new Vector3(-0.7f, 1.22f, 13f) - view.transform.position);
+        view.fieldOfView = 37f;
         view.clearFlags = CameraClearFlags.SolidColor;      // 열린 문 너머가 환한 하늘로 보이지 않게
         view.backgroundColor = new Color(0.02f, 0.015f, 0.012f);
         view.GetUniversalAdditionalCameraData().renderPostProcessing = true;

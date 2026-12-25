@@ -22,7 +22,17 @@ public class StoryTest : MonoBehaviour
         Directory.CreateDirectory(folder);
         Application.runInBackground = true;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        UseOwnDevices();
         DontDestroyOnLoad(new GameObject("Story test").AddComponent<StoryTest>().gameObject);
+    }
+
+    // 실제 마우스와 키보드가 시험에 끼어들지 않게 끄고 가상 장치만 쓴다
+    static void UseOwnDevices()
+    {
+        foreach (InputDevice device in InputSystem.devices.ToArray())
+            if (device is Mouse || device is Keyboard) InputSystem.DisableDevice(device);
+        InputSystem.AddDevice<Keyboard>("Test keyboard").MakeCurrent();
+        InputSystem.AddDevice<Mouse>("Test mouse").MakeCurrent();
     }
 
     static void Say(string what) => Debug.Log($"STORYTEST {Time.unscaledTime:0.0} {what}");
