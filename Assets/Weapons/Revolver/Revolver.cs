@@ -4,14 +4,14 @@ using UnityEngine;
 
 /// <summary>
 /// 싱글 액션 리볼버. Fire를 부르면 총알이 바로 닿는 방식(레이캐스트)으로 쏘고,
-/// 공이치기, 방아쇠, 실린더를 움직이며 불꽃, 연기, 소리, 흙먼지를 낸다.
+/// 공이치기, 방아쇠, 실린더를 움직이며 불꽃, 연기, 소리, 흙먼지를 내고 맞은 곳에 자국을 남긴다.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class Revolver : MonoBehaviour
 {
     [Header("쏘기")]
     [Tooltip("다음 발까지 걸리는 시간 (초)")]
-    [SerializeField, Min(0.1f)] float cooldown = 0.45f;
+    [SerializeField, Min(0.1f)] float cooldown = 0.6f;
     [SerializeField, Min(1f)] float range = 60f;
     [SerializeField] LayerMask hitLayers = Physics.DefaultRaycastLayers;
 
@@ -24,14 +24,14 @@ public class Revolver : MonoBehaviour
     [SerializeField] Sprite icon;
     [SerializeField] Material flashMaterial;
     [SerializeField] Material puffMaterial;
+    [Tooltip("맞은 곳에 남는 자국")]
+    [SerializeField] Material markMaterial;
     [SerializeField] AudioClip shotSound;
 
     const float FlashTime = 0.05f;
     const float HammerDown = 0.03f;                          // 공이치기가 떨어지는 시간
-    const float CockStart = 0.18f, CockEnd = 0.38f;          // 엄지로 다시 젖히는 구간
+    const float CockStart = 0.26f, CockEnd = 0.48f;          // 엄지로 다시 젖히는 구간
     const float HammerAngle = -38f, TriggerAngle = 16f, ChamberAngle = -60f;
-
-    static readonly RaycastHit[] hits = new RaycastHit[16];
 
     Transform cylinder, hammer, trigger, muzzle;
     GameObject flash;
@@ -44,6 +44,9 @@ public class Revolver : MonoBehaviour
 
     /// <summary>무언가를 맞혔을 때. 적의 체력을 깎는 코드는 여기에 연결한다.</summary>
     public event Action<RaycastHit> Hit;
+
+    /// <summary>누군가 총을 쏠 때마다: 총구의 위치와 총알이 날아가 멈춘 곳. 총소리에 놀라는 것들이 듣는다.</summary>
+    public static event Action<Vector3, Vector3> Shot;
 
     public Sprite Icon => icon;
     public bool Ready => sinceShot >= cooldown;
@@ -92,29 +95,15 @@ public class Revolver : MonoBehaviour
                 size: UnityEngine.Random.Range(0.12f, 0.3f), life: UnityEngine.Random.Range(0.5f, 1.2f));
 
         // 총구가 벽 속에 있어도 벽을 맞히도록 손 위치에서부터 잰다
-        if (TryHit(new Ray(transform.position, direction), range, hitLayers, owner, 0f, out RaycastHit hit))
+        if (ShotSurfaces.TryHit(new Ray(transform.position, direction), range, hitLayers, owner, 0f, out RaycastHit hit))
         {
             for (int i = 0; i < 18; i++)
                 Puff(dust, hit.point + hit.normal * 0.03f, hit.normal * UnityEngine.Random.Range(0.3f, 2f) + UnityEngine.Random.insideUnitSphere * 0.6f,
                     size: UnityEngine.Random.Range(0.12f, 0.36f), life: UnityEngine.Random.Range(0.35f, 0.9f));
+            BulletMarks.Add(hit, markMaterial);
             Hit?.Invoke(hit);
         }
-    }
-
-    /// <summary>ignore에 속하지 않고 minDistance보다 먼 것 가운데 가장 가까운 것을 찾는다.</summary>
-    public static bool TryHit(Ray ray, float range, LayerMask layers, Transform ignore, float minDistance, out RaycastHit nearest)
-    {
-        nearest = default;
-        bool found = false;
-        int count = Physics.RaycastNonAlloc(ray, hits, range, layers, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < count; i++)
-        {
-            if (hits[i].distance < minDistance || hits[i].transform.IsChildOf(ignore)) continue;
-            if (found && hits[i].distance >= nearest.distance) continue;
-            nearest = hits[i];
-            found = true;
-        }
-        return found;
+        Shot?.Invoke(tip, hit.collider != null ? hit.point : tip + direction * range);
     }
 
     void Update()

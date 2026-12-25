@@ -16,6 +16,8 @@ public class PlayerStats : MonoBehaviour
         [Min(1f)] public float max = 100f;
     }
 
+    public const string Freshness = "Freshness", Sweetness = "Sweetness";
+
     [SerializeField] string playerName = "San Marzano Tomatolio";
 
     [Tooltip("착용 무기 그림. 비워 두면 슬롯이 빈다")]
@@ -32,6 +34,9 @@ public class PlayerStats : MonoBehaviour
     public string PlayerName => playerName;
     public Sprite Weapon => weapon;
     public IReadOnlyList<Stat> Stats => stats;
+
+    /// <summary>스탯의 지금 값. 없는 스탯이면 0이다.</summary>
+    public float Get(string statName) => stats.Find(s => s.name == statName)?.value ?? 0f;
 
     /// <summary>무기를 바꾼다. null이면 맨손이다.</summary>
     public void EquipWeapon(Sprite icon)

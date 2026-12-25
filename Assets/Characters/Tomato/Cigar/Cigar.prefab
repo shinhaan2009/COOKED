@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5200000000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 919132149155446097, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_Name
+      value: Cigar
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5200000000000000003}
+  m_SourcePrefab: {fileID: 100100000, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+--- !u!1 &4966192356576804176 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a19a9a6b599c8e6890b843ac0fed2027, type: 3}
+  m_PrefabInstance: {fileID: 5200000000000000001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5200000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4966192356576804176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d46a30fd1421710023d89636bc09ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  handPosition: {x: -0.103305, y: 0.060000, z: 0.068214}
+  handRotation: {x: 0.3650270, y: 0.8420540, z: 0.1579458, w: 0.3643536}
+  mouthPosition: {x: -0.106000, y: -0.037000, z: 0.350000}
+  mouthRotation: {x: -0.0617021, y: -0.3184183, z: -0.0207749, w: 0.9457120}
+  burntMap: {fileID: 2800000, guid: e54ef619ac366da01f4949610efe1610, type: 3}
+  smokeMaterial: {fileID: 2100000, guid: 5d734d72c114a4b7e58f404586c509ec, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 7ff23fecccc519e097a1fd75bab1ea77, type: 2}
+  puffInhale: {fileID: 8300000, guid: 38d6c2894f8fcfdfa92c4467a8a90cd2, type: 3}
+  puffExhale: {fileID: 8300000, guid: 91fe348925aadc7378f66f10011af74e, type: 3}
