@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1001}
   - component: {fileID: 1002}
+  - component: {fileID: 7801}
   - component: {fileID: 1003}
   - component: {fileID: 1004}
   m_Layer: 0
@@ -456,6 +457,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 97fef136ed2652f18be8e3963b0fd1fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7002}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 97fef136ed2652f18be8e3963b0fd1fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7802}
   m_SourcePrefab: {fileID: 100100000, guid: 97fef136ed2652f18be8e3963b0fd1fc, type: 3}
 --- !u!1 &4001 stripped
 GameObject:
@@ -467,6 +471,28 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 97fef136ed2652f18be8e3963b0fd1fc, type: 3}
   m_PrefabInstance: {fileID: 4000}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3878ad550abf64fb508a938e4fa93782, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startingWeapon: {fileID: 5100000000000000003, guid: ea2fcaf5cea450e9015f375bca088b59, type: 3}
+  faceTime: 0.4
+--- !u!81 &7801
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
 --- !u!143 &4010
 CharacterController:
   m_ObjectHideFlags: 0
