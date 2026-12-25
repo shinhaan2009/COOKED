@@ -90,14 +90,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37f2f28e50bc2d964052664e4ac67820, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cooldown: 0.45
+  cooldown: 0.6
   range: 60
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967291
   gripPosition: {x: 0.024138, y: 0.030000, z: -0.019858}
-  gripRotation: {x: -0.3212729, y: -0.5394511, z: -0.7424906, w: 0.2334183}
+  gripRotation: {x: -0.3212729, y: -0.5394511, z: -0.7424905, w: 0.2334183}
   icon: {fileID: 21300000, guid: bd1f7b8fd8509b6f91b830d6d0789f7b, type: 3}
   flashMaterial: {fileID: 2100000, guid: b79a03f62516546e8f44a7a4f785cb8a, type: 2}
   puffMaterial: {fileID: 2100000, guid: bb1ee29d5a389eea0d718fe9fe43c3e0, type: 2}
+  markMaterial: {fileID: 2100000, guid: fe6efea3b3749b1f966772470368e2bf, type: 2}
   shotSound: {fileID: 8300000, guid: 955fc77d91f67399c5fd0c563f7dfe56, type: 3}

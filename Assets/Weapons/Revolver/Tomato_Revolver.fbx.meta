@@ -4,8 +4,14 @@ ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable:
   - first:
-      74: 7400001122334455671
-    second: Hold
+      74: 7400001122334455675
+    second: Carry
+  - first:
+      74: 7400001122334455677
+    second: CarryWalk
+  - first:
+      74: 7400001122334455679
+    second: Aim
   - first:
       74: 7400001122334455673
     second: Fire
@@ -38,9 +44,67 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Hold
-      takeName: Tomato|Hold
-      internalID: 7400001122334455671
+      name: Carry
+      takeName: Tomato|Carry
+      internalID: 7400001122334455675
+      firstFrame: 0
+      lastFrame: 96
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: CarryWalk
+      takeName: Tomato|CarryWalk
+      internalID: 7400001122334455677
+      firstFrame: 0
+      lastFrame: 28
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Aim
+      takeName: Tomato|Aim
+      internalID: 7400001122334455679
       firstFrame: 0
       lastFrame: 96
       wrapMode: 0
@@ -71,7 +135,7 @@ ModelImporter:
       takeName: Tomato|Fire
       internalID: 7400001122334455673
       firstFrame: 0
-      lastFrame: 15
+      lastFrame: 18
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
