@@ -1,0 +1,138 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+
+// 임시 시험용(사본에서만): COOKED.exe -menutest <폴더> 로 켜면 메뉴와 일시정지를 스스로 눌러 보고 그림과 결과를 남긴 뒤 끝난다
+public class MenuTest : MonoBehaviour
+{
+    static string folder;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run()
+    {
+        string[] args = System.Environment.GetCommandLineArgs();
+        int at = System.Array.IndexOf(args, "-menutest");
+        if (at < 0) return;
+        folder = args[at + 1];
+        Directory.CreateDirectory(folder);
+        Application.runInBackground = true;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        DontDestroyOnLoad(new GameObject("Menu test").AddComponent<MenuTest>().gameObject);
+    }
+
+    static void Say(string what) => Debug.Log($"MENUTEST {Time.unscaledTime:0.0} {what}");
+    static void Check(string what, bool good) => Say((good ? "PASS " : "FAIL ") + what);
+    static string Chosen => EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null ? EventSystem.current.currentSelectedGameObject.name : "none";
+    static string Scene => SceneManager.GetActiveScene().name;
+    static TomatoMovement Player => FindAnyObjectByType<TomatoMovement>();
+
+    static IEnumerator Shot(string name)
+    {
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return new WaitForEndOfFrame();
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+        yield return null;
+        yield return null;
+    }
+
+    static IEnumerator Tap(Key key)
+    {
+        InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key));
+        yield return null; yield return null;
+        InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+        yield return null; yield return null; yield return null;
+    }
+
+    static IEnumerator Click(string item)
+    {
+        GameObject target = GameObject.Find(item);
+        Vector3[] c = new Vector3[4];
+        ((RectTransform)target.transform).GetWorldCorners(c);
+        Vector2 at = (c[0] + c[2]) / 2f;
+        InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = at });
+        yield return null; yield return null;
+        InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = at }.WithButton(MouseButton.Left));
+        yield return null; yield return null;
+        InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = at });
+        yield return null; yield return null; yield return null;
+    }
+
+    static IEnumerator Until(string scene)
+    {
+        for (float t = 0f; t < 40f && (Scene != scene || SceneTravel.Traveling); t += Time.unscaledDeltaTime) yield return null;
+        yield return new WaitForSecondsRealtime(2f);
+        Check($"in {scene} (now {Scene})", Scene == scene);
+    }
+
+    static IEnumerator Walk(float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.W)); yield return null; }
+        InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+        yield return null;
+    }
+
+    IEnumerator Start()
+    {
+        if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+        if (Mouse.current == null) InputSystem.AddDevice<Mouse>();
+        yield return new WaitForSecondsRealtime(8f);        // Unity 로고가 지나간 뒤
+        Check($"starts in menu ({Scene})", Scene == "MainMenu");
+        Check($"Start chosen first ({Chosen})", Chosen == "Start");
+        yield return Shot("1_menu");
+        yield return Tap(Key.Escape);
+        Check("no pause in menu", !PauseMenu.Paused);
+        yield return Tap(Key.DownArrow);
+        Check($"down -> Controls ({Chosen})", Chosen == "Controls");
+        yield return Tap(Key.Enter);
+        Check($"controls page ({Chosen})", Chosen == "Back");
+        yield return Shot("2_controls");
+        yield return Tap(Key.Escape);
+        Check($"Esc back ({Chosen})", Chosen == "Controls");
+        yield return Tap(Key.S);
+        Check($"S -> Quit ({Chosen})", Chosen == "Quit");
+        yield return Shot("3_quit");
+        yield return Click("Start");
+        yield return Until("WesternVillage");
+        yield return new WaitForSecondsRealtime(3f);
+
+        foreach (string place in new[] { "WesternVillage", "Restaurant" })
+        {
+            if (place == "Restaurant") { SceneTravel.Go(place); yield return Until(place); yield return new WaitForSecondsRealtime(3f); }
+            Vector3 from = Player.transform.position;
+            yield return Walk(1.5f);
+            Check($"{place}: walks {(Player.transform.position - from).magnitude:0.00} m", (Player.transform.position - from).magnitude > 1f);
+            yield return Shot($"4_{place}");
+            yield return Tap(Key.Escape);
+            Check($"{place}: paused, time {Time.timeScale}, chosen {Chosen}", PauseMenu.Paused && Time.timeScale == 0f && Chosen == "Resume");
+            yield return Shot($"5_{place}_paused");
+            Vector3 still = Player.transform.position;
+            yield return Walk(1f);
+            Check($"{place}: does not move while paused", (Player.transform.position - still).magnitude < 0.001f);
+            yield return Tap(Key.Escape);
+            Check($"{place}: Esc resumes, time {Time.timeScale}", !PauseMenu.Paused && Time.timeScale == 1f && !AudioListener.pause);
+            from = Player.transform.position;
+            yield return Walk(1f);
+            Check($"{place}: walks again {(Player.transform.position - from).magnitude:0.00} m", (Player.transform.position - from).magnitude > 0.5f);
+            yield return Tap(Key.Escape);
+            yield return Click("Resume");
+            Check($"{place}: click resumes", !PauseMenu.Paused && Time.timeScale == 1f);
+        }
+        float worst = 0f, sum = 0f; int frames = 0;
+        for (float t = 0f; t < 4f; t += Time.unscaledDeltaTime) { worst = Mathf.Max(worst, Time.unscaledDeltaTime); sum += Time.unscaledDeltaTime; frames++; yield return null; }
+        Say($"restaurant {frames / sum:0} fps, worst frame {worst * 1000f:0} ms");
+
+        yield return Tap(Key.Escape);
+        yield return Click("Main menu");
+        yield return Until("MainMenu");
+        Check($"menu again: paused {PauseMenu.Paused}, time {Time.timeScale}, chosen {Chosen}", !PauseMenu.Paused && Time.timeScale == 1f && !AudioListener.pause);
+        yield return Shot("6_menu_again");
+        yield return Click("Quit");
+        yield return new WaitForSecondsRealtime(2f);
+        Say("FAIL still running after Quit");
+        Application.Quit();
+    }
+}
