@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// 마을 거리용 카메라. 대상의 남쪽 뒤에서 따라가되, 좌우로는 조금만 움직여 항상 거리 안쪽에 머문다.
+/// 그래서 토마토가 가게 처마 밑에 서도 건물이 화면을 가리지 않는다.
+/// 마을 밖 농장처럼 트인 곳에서는 옆으로도 토마토를 따라간다.
+/// 마우스 스크롤로 확대(위)하고 축소(아래)한다. 가까이 갈수록 눈높이가 낮아져 토마토가 화면 가운데에 온다.
+/// </summary>
+public class VillageCamera : MonoBehaviour
+{
+    [Tooltip("따라갈 대상")]
+    [SerializeField] Transform target;
+
+    [Tooltip("땅에서 카메라까지의 높이 (m)")]
+    [SerializeField] float height = 3.1f;
+
+    [Tooltip("대상에서 남쪽으로 떨어진 거리 (m). 시작할 때의 거리이다")]
+    [SerializeField, Min(1f)] float distance = 6.3f;
+
+    [Tooltip("대상이 옆으로 움직일 때 함께 움직이는 비율")]
+    [SerializeField, Range(0f, 1f)] float sideFollow = 0.55f;
+
+    [Tooltip("거리 중심에서 옆으로 벗어날 수 있는 최대 거리 (m)")]
+    [SerializeField, Min(0f)] float maxSide = 2.2f;
+
+    [Tooltip("바라보는 높이 (m)")]
+    [SerializeField] float lookHeight = 1.35f;
+
+    [Tooltip("대상보다 앞쪽을 바라보는 거리 (m)")]
+    [SerializeField] float lookAhead = 0.6f;
+
+    [Tooltip("따라잡는 데 걸리는 시간 (초)")]
+    [SerializeField, Min(0f)] float smoothTime = 0.25f;
+
+    [Header("마을 밖 트인 곳")]
+    [Tooltip("카메라가 이 위치(z)보다 북쪽으로 가면 옆으로 넓게 따라가기 시작한다")]
+    [SerializeField] float openStart = 21f;
+
+    [Tooltip("이 위치(z)부터는 완전히 넓게 따라간다")]
+    [SerializeField] float openEnd = 27f;
+
+    [Tooltip("트인 곳에서 옆으로 벗어날 수 있는 최대 거리 (m)")]
+    [SerializeField, Min(0f)] float openMaxSide = 15f;
+
+    [Header("스크롤 확대와 축소")]
+    [Tooltip("가장 확대했을 때의 거리 (m)")]
+    [SerializeField, Min(1f)] float minDistance = 2.6f;
+
+    [Tooltip("가장 축소했을 때의 거리 (m)")]
+    [SerializeField, Min(1f)] float maxDistance = 10f;
+
+    [Tooltip("스크롤 한 칸에 거리가 바뀌는 비율")]
+    [SerializeField, Range(0.01f, 0.5f)] float zoomStep = 0.12f;
+
+    [Tooltip("확대와 축소가 따라잡는 데 걸리는 시간 (초)")]
+    [SerializeField, Min(0f)] float zoomSmoothTime = 0.12f;
+
+    // 가장 확대했을 때의 구도
+    const float NearHeight = 1.5f;
+    const float NearLookHeight = 0.62f;
+    const float NearSideFollow = 0.85f;
+    const float NearMaxSide = 3f;
+    // 트인 곳에서 옆으로 따라가는 비율
+    const float OpenSideFollow = 0.92f;
+
+    Vector3 focus;
+    Vector3 velocity;
+    float zoom;             // 지금 거리
+    float targetZoom;       // 스크롤로 정한 거리
+    float zoomVelocity;
+
+    void Start()
+    {
+        if (target == null)
+        {
+            Debug.LogWarning("VillageCamera: 따라갈 대상(Target)이 비어 있습니다.", this);
+            enabled = false;
+            return;
+        }
+        focus = target.position;
+        zoom = targetZoom = distance;
+        Place();
+    }
+
+    // 대상이 Update에서 움직인 뒤에 따라가야 떨리지 않는다
+    void LateUpdate()
+    {
+        if (target == null || Time.deltaTime <= 0f) return;
+
+        // 비율로 바꿔야 가까울 때와 멀 때 한 칸의 느낌이 같다
+        targetZoom = Mathf.Clamp(targetZoom * Mathf.Pow(1f - zoomStep, ReadScroll()), minDistance, maxDistance);
+        zoom = Mathf.SmoothDamp(zoom, targetZoom, ref zoomVelocity, zoomSmoothTime);
+        focus = Vector3.SmoothDamp(focus, target.position, ref velocity, smoothTime);
+        Place();
+    }
+
+    // 휠 한 칸을 1로 돌려준다. 위로 굴리면 양수
+    static float ReadScroll()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return 0f;
+        float scroll = mouse.scroll.ReadValue().y;
+        if (Mathf.Abs(scroll) >= 20f) scroll /= 120f;      // Input System 설정에 따라 한 칸이 120으로 들어온다
+        return Mathf.Clamp(scroll, -5f, 5f);
+    }
+
+    void Place()
+    {
+        // 0이면 가장 확대, 1이면 기본 구도. 기본보다 멀어지면 같은 각도로 물러난다
+        float t = Mathf.InverseLerp(Mathf.Min(minDistance, distance - 0.01f), distance, zoom);
+        float look = Mathf.Lerp(NearLookHeight + focus.y, lookHeight, t);
+        float up = Mathf.Lerp(NearHeight + focus.y, height, t) + (height - lookHeight) * Mathf.Max(zoom / distance - 1f, 0f);
+        // 건물 사이에서는 0, 농장에서는 1
+        float open = Mathf.InverseLerp(openStart, openEnd, focus.z - zoom);
+        float limit = Mathf.Lerp(Mathf.Lerp(NearMaxSide, maxSide, t), openMaxSide, open);
+        float follow = Mathf.Lerp(Mathf.Lerp(NearSideFollow, sideFollow, t), OpenSideFollow, open);
+        float lookSide = Mathf.Lerp(Mathf.Lerp(1f, 0.8f, t), 1f, open);
+        float side = Mathf.Clamp(focus.x * follow, -limit, limit);
+
+        transform.position = new Vector3(side, up, focus.z - zoom);
+        transform.LookAt(new Vector3(focus.x * lookSide, look, focus.z + lookAhead * t));
+    }
+}
