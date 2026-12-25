@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// 메뉴의 한 줄. 마우스를 올리거나 키보드로 고르면 글자가 밝아지고 붓 자국이 밑에 그어진다.
 /// </summary>
 [RequireComponent(typeof(Button))]
-public class MenuItem : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler
+public class MenuLine : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler
 {
     [SerializeField] Text label;
     [SerializeField] Image stroke;

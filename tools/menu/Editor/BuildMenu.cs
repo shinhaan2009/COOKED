@@ -73,7 +73,7 @@ public static class BuildMenu
         EditorSceneManager.SaveScene(source, Dir + "MainMenu.unity", true);
         var scene = EditorSceneManager.OpenScene(Dir + "MainMenu.unity");
 
-        string[] roots = { "Main Camera", "Directional Light", "Global Volume", "Dining hall", "Lights", "Tomato" };
+        string[] roots = { "Main Camera", "Directional Light", "Global Volume", "Dining hall", "Lobby", "Lights", "Tomato" };
         foreach (GameObject root in scene.GetRootGameObjects())
             if (!roots.Contains(root.name)) UnityEngine.Object.DestroyImmediate(root);
 
@@ -105,9 +105,11 @@ public static class BuildMenu
         Camera view = Camera.main;
         foreach (MonoBehaviour script in view.GetComponents<MonoBehaviour>())
             if (!(script is UniversalAdditionalCameraData)) UnityEngine.Object.DestroyImmediate(script);
-        view.transform.position = new Vector3(-0.62f, 1.36f, 10.35f);
-        view.transform.rotation = Quaternion.LookRotation(new Vector3(-0.62f, 1.22f, 13f) - view.transform.position);
+        view.transform.position = new Vector3(-0.74f, 1.36f, 10.35f);
+        view.transform.rotation = Quaternion.LookRotation(new Vector3(-0.74f, 1.22f, 13f) - view.transform.position);
         view.fieldOfView = 34f;
+        view.clearFlags = CameraClearFlags.SolidColor;      // 열린 문 너머가 환한 하늘로 보이지 않게
+        view.backgroundColor = new Color(0.02f, 0.015f, 0.012f);
         view.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
@@ -133,12 +135,12 @@ public static class BuildMenu
         left.rectTransform.anchorMax = new Vector2(0.62f, 1f);
 
         Transform main = Page("Main page", menu.transform);
-        Label("Title", main, "COOKED!!", 212, Bone, new Vector2(118f, 250f), new Vector2(1100f, 260f));
+        Label("Title", main, "COOKED!!", 190, Bone, new Vector2(118f, 250f), new Vector2(1100f, 260f));
         GameObject start = Item("Start", main, "Start", new Vector2(126f, 20f), menu.StartGame);
         GameObject help = Item("Controls", main, "Controls", new Vector2(126f, -72f), menu.ShowControls);
         GameObject quit = Item("Quit", main, "Quit", new Vector2(126f, -164f), menu.Quit);
         GameObject back = Controls(menu.transform, menu.HideControls, out Transform controls);
-        Wire(menu, main, controls, start, help, back, ("tomato", tomato.GetComponent<TomatoFace>()), ("startItem", start.GetComponent<MenuItem>()), ("quitItem", quit.GetComponent<MenuItem>()));
+        Wire(menu, main, controls, start, help, back, ("tomato", tomato.GetComponent<TomatoFace>()), ("startItem", start.GetComponent<MenuLine>()), ("quitItem", quit.GetComponent<MenuLine>()));
 
         Events(null);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -204,7 +206,7 @@ public static class BuildMenu
         line.fillAmount = 0f;
         Text label = Label("Label", hit.transform, words, 60, new Color(Bone.r, Bone.g, Bone.b, 0.62f), Vector2.zero, new Vector2(520f, 88f));
         Place(line.rectTransform, new Vector2(16f, -36f), new Vector2(label.preferredWidth + 6f, 12f));
-        Set(hit.gameObject.AddComponent<MenuItem>(), ("label", label), ("stroke", line));
+        Set(hit.gameObject.AddComponent<MenuLine>(), ("label", label), ("stroke", line));
         return hit.gameObject;
     }
 

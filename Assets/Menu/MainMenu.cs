@@ -9,8 +9,8 @@ public class MainMenu : MenuPages
     [SerializeField] string firstScene = "WesternVillage";
 
     [SerializeField] TomatoFace tomato;
-    [SerializeField] MenuItem startItem;
-    [SerializeField] MenuItem quitItem;
+    [SerializeField] MenuLine startItem;
+    [SerializeField] MenuLine quitItem;
 
     void Start()
     {
