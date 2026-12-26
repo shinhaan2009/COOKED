@@ -49,7 +49,7 @@ public class PlayerHud : MonoBehaviour
 
     void Draw(bool instant)
     {
-        nameText.text = player.PlayerName;
+        nameText.text = Language.Of(player.PlayerName);
         weaponImage.sprite = player.Weapon;
         weaponImage.enabled = player.Weapon != null;
 
