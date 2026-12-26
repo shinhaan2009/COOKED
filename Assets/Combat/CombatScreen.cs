@@ -83,7 +83,7 @@ public class CombatScreen : MonoBehaviour
         bool sweet = stat == PlayerStats.Sweetness;
         // 함께 오른 스탯은 위아래로 나란히 띄운다
         var start = new Vector2(0f, 170f - 56f * gains.FindAll(g => g.age < 0.3f).Count);
-        gains.Add(new Gain { text = AddText("Gain", transform, $"+{Mathf.RoundToInt(amount)} {stat}", 46, start, sweet ? sweetnessColor : freshnessColor), start = start });
+        gains.Add(new Gain { text = AddText("Gain", transform, $"+{Mathf.RoundToInt(amount)} {Language.Of(stat)}", 46, start, sweet ? sweetnessColor : freshnessColor), start = start });
     }
 
     void Update()
@@ -147,7 +147,7 @@ public class CombatScreen : MonoBehaviour
     {
         var text = new GameObject(label, typeof(Text), typeof(Shadow)).GetComponent<Text>();
         text.font = font;
-        text.text = words;
+        text.text = Language.Of(words);
         text.fontSize = size;
         text.color = color;
         text.alignment = TextAnchor.MiddleCenter;

@@ -113,7 +113,7 @@ public class DemoEnding : MonoBehaviour
     {
         Vector2 middle = Vector2.one * 0.5f;
         Text text = StoryScreen.Instance.AddText(words, canvas.transform, size, color, TextAnchor.MiddleCenter, middle, middle, new Vector2(0f, height), new Vector2(1600f, size * 1.5f));
-        text.text = words;
+        text.text = Language.Of(words);
         text.canvasRenderer.SetAlpha(0f);
         return text;
     }

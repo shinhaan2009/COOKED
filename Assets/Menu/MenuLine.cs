@@ -13,10 +13,11 @@ public class MenuLine : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointe
     [SerializeField] Color idle = new Color(0.92f, 0.87f, 0.78f, 0.62f);
     [SerializeField] Color chosen = new Color(0.98f, 0.95f, 0.88f, 1f);
 
-    const float DrawTime = 0.16f, EraseTime = 0.1f, Shift = 16f;
+    const float DrawTime = 0.16f, EraseTime = 0.1f, Shift = 16f, StrokeExtra = 8f;
 
     Vector2 rest;
     float amount;
+    string shown;
     bool selected;
 
     /// <summary>지금 골라진 줄인가.</summary>
@@ -40,6 +41,7 @@ public class MenuLine : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointe
     // 일시정지 중에도 움직인다
     void Update()
     {
+        if (shown != label.text) Show();                    // 언어가 바뀌었다
         float target = selected ? 1f : 0f;
         if (Mathf.Approximately(amount, target)) return;
         amount = Mathf.MoveTowards(amount, target, Time.unscaledDeltaTime / (selected ? DrawTime : EraseTime));
@@ -52,5 +54,8 @@ public class MenuLine : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointe
         label.color = Color.Lerp(idle, chosen, eased);
         label.rectTransform.anchoredPosition = rest + Vector2.right * (Shift * eased);
         stroke.fillAmount = eased;
+        if (shown == label.text) return;
+        shown = label.text;
+        stroke.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, label.preferredWidth + StrokeExtra);
     }
 }
