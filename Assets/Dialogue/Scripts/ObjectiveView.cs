@@ -25,7 +25,7 @@ public class ObjectiveView : MonoBehaviour
         panelRect = back.rectTransform;
         panel = back.gameObject.AddComponent<CanvasGroup>();
         panel.alpha = 0f;
-        screen.AddText("Title", panelRect, 22, screen.NameColor, TextAnchor.MiddleRight, topRight, topRight, new Vector2(-48f, -28f), new Vector2(500f, 30f)).text = "Objective";
+        LocalText.Show(screen.AddText("Title", panelRect, 22, screen.NameColor, TextAnchor.MiddleRight, topRight, topRight, new Vector2(-48f, -28f), new Vector2(500f, 30f)), "Objective");
         words = screen.AddText("Words", panelRect, 34, screen.TextColor, TextAnchor.UpperRight, topRight, topRight, new Vector2(-48f, -60f), new Vector2(520f, 72f));
         words.verticalOverflow = VerticalWrapMode.Truncate;
         words.resizeTextForBestFit = true;
@@ -57,7 +57,7 @@ public class ObjectiveView : MonoBehaviour
     {
         bool visible = !hidden && Objectives.Text != "" && shown == Objectives.Text;
         panel.alpha = Mathf.MoveTowards(panel.alpha, visible ? 1f : 0f, Time.deltaTime / FadeTime);
-        if (panel.alpha <= 0f && shown != Objectives.Text) words.text = shown = Objectives.Text;
+        if (panel.alpha <= 0f && shown != Objectives.Text) LocalText.Show(words, shown = Objectives.Text);
         panelRect.anchoredPosition = new Vector2(Slide * (1f - Mathf.SmoothStep(0f, 1f, panel.alpha)), panelRect.anchoredPosition.y);
     }
 

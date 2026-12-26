@@ -8,7 +8,7 @@ using UnityEngine;
 public class BulletMarks : MonoBehaviour
 {
     const int MaxMarks = 100;
-    const float HoleSize = 0.34f, PitSize = 0.42f;           // 자국 그림 한 변의 길이 (m)
+    const float HoleSize = 0.38f, PitSize = 0.28f;           // 자국 그림 한 변의 길이 (m). 그림 가운데의 부서진 부분은 그 3분의 1쯤
     const float Lift = 0.004f;                               // 표면과 겹쳐 깜빡이지 않게 띄우는 거리 (m)
     static readonly string[] SoftMaterials = { "V_Street", "V_Ground", "V_Farm", "V_Soil" };
 

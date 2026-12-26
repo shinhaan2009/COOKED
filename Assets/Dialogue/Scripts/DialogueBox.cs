@@ -76,7 +76,7 @@ public class DialogueBox : MonoBehaviour
         foreach (DialogueLine line in lines)
         {
             yield return null;                               // 앞 줄을 넘긴 키가 이 줄까지 넘기지 않게
-            speaker.text = line.Speaker;
+            speaker.text = Language.Of(line.Speaker);
             next.alpha = 0f;
             Dialogue.Started(line);
 

@@ -7,6 +7,31 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: V_Flame
+    second: {fileID: 2100000, guid: 46950497c9b2720c7c7f6c125b91a5b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V_Iron
+    second: {fileID: 2100000, guid: abf9869037ead6923c74766272463808, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V_Metal
+    second: {fileID: 2100000, guid: cc4b014f1f952a8e926412fb51f99549, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V_Rock
+    second: {fileID: 2100000, guid: 5e736ca3493def3c89361cc471463125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V_WarmGlass
+    second: {fileID: 2100000, guid: c59962a1181047f23ba7ba9fe637c655, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: V_WoodDark
     second: {fileID: 2100000, guid: 2c8130114088ab456cda6e1557226b73, type: 2}
   - first:
