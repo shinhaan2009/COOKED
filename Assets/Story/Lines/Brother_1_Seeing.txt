@@ -6,3 +6,10 @@
 
 Tomatolio (surprised): [TEMP] Brother?
 Tomatolus (pain): [TEMP] The brother cries out in pain.
+
+=== Korean
+# 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
+# 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
+
+토마톨리오 (surprised): [임시] 형?
+토마톨루스 (pain): [임시] 형이 고통스러워하며 소리친다.

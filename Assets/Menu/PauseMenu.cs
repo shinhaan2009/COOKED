@@ -29,6 +29,7 @@ public class PauseMenu : MenuPages
     void Awake()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+        LocalText.ShowAll(gameObject);
         SetOpen(false);
     }
 

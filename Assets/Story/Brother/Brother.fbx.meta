@@ -5,15 +5,24 @@ ModelImporter:
   internalIDToNameTable:
   - first:
       74: 7400001122334458401
-    second: Struggle
+    second: Boil
   - first:
       74: 7400001122334458403
-    second: Scream
+    second: Dunk
   - first:
       74: 7400001122334458405
-    second: Reach
+    second: Smother
   - first:
       74: 7400001122334458407
+    second: Devoured
+  - first:
+      74: 7400001122334458409
+    second: Stabbed
+  - first:
+      74: 7400001122334458411
+    second: Reach
+  - first:
+      74: 7400001122334458413
     second: Limp
   externalObjects:
   - first:
@@ -26,6 +35,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Brother_Flesh
     second: {fileID: 2100000, guid: 07dec47d9589d5b8b132469cc110ae92, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pasta
+    second: {fileID: 2100000, guid: eead9fbfcdfe12ef69d15825fff66de0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -54,8 +68,8 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Struggle
-      takeName: Brother|Struggle
+      name: Boil
+      takeName: Brother|Boil
       internalID: 7400001122334458401
       firstFrame: 0
       lastFrame: 60
@@ -83,11 +97,98 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Scream
-      takeName: Brother|Scream
+      name: Dunk
+      takeName: Brother|Dunk
       internalID: 7400001122334458403
       firstFrame: 0
-      lastFrame: 48
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Smother
+      takeName: Brother|Smother
+      internalID: 7400001122334458405
+      firstFrame: 0
+      lastFrame: 45
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Devoured
+      takeName: Brother|Devoured
+      internalID: 7400001122334458407
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Stabbed
+      takeName: Brother|Stabbed
+      internalID: 7400001122334458409
+      firstFrame: 0
+      lastFrame: 60
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -114,7 +215,7 @@ ModelImporter:
     - serializedVersion: 16
       name: Reach
       takeName: Brother|Reach
-      internalID: 7400001122334458405
+      internalID: 7400001122334458411
       firstFrame: 0
       lastFrame: 90
       wrapMode: 0
@@ -143,7 +244,7 @@ ModelImporter:
     - serializedVersion: 16
       name: Limp
       takeName: Brother|Limp
-      internalID: 7400001122334458407
+      internalID: 7400001122334458413
       firstFrame: 0
       lastFrame: 90
       wrapMode: 0

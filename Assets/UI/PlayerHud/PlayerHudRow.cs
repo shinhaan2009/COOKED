@@ -15,7 +15,7 @@ public class PlayerHudRow : MonoBehaviour
 
     public void Show(PlayerStats.Stat stat, Color color, bool instant)
     {
-        label.text = stat.name;
+        label.text = Language.Of(stat.name);
         fill.color = color;
         number.text = Mathf.RoundToInt(stat.value).ToString();
         target = stat.max > 0f ? Mathf.Clamp01(stat.value / stat.max) : 0f;

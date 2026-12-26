@@ -9,3 +9,13 @@ Tomatolio: [TEMP] Tomatolio's reply.
 Sheriff (surprised): [TEMP] Last line of the first talk.
 ---
 Sheriff: [TEMP] A short line when you talk again.
+
+=== Korean
+# 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
+# 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
+
+보안관 (smile): [임시] 보안관의 첫 대사.
+토마톨리오: [임시] 토마톨리오의 대답.
+보안관 (surprised): [임시] 첫 대화의 마지막 대사.
+---
+보안관: [임시] 다시 말을 걸었을 때의 짧은 대사.

@@ -53,9 +53,10 @@ public class PromptView : MonoBehaviour
         group.alpha = Mathf.MoveTowards(group.alpha, near != null ? 1f : 0f, Time.unscaledDeltaTime / FadeTime);
         if (near == null) return;
 
-        if (words.text != near.Prompt)
+        string prompt = Language.Of(near.Prompt);
+        if (words.text != prompt)
         {
-            words.text = near.Prompt;
+            words.text = prompt;
             label.sizeDelta = new Vector2(66f + words.preferredWidth, 56f);
         }
         Vector3 spot = view.WorldToScreenPoint(near.LabelPoint);

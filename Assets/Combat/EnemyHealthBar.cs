@@ -4,7 +4,7 @@ using UnityEngine.UI;
 /// <summary>적의 머리 위에 뜨는 체력 바. 맞으면 나타났다가 조금 뒤 사라지고, 항상 카메라를 향한다.</summary>
 public class EnemyHealthBar : MonoBehaviour
 {
-    const float Width = 0.9f, Height = 0.075f, Edge = 0.015f;
+    const float Width = 0.7f, Height = 0.06f, Edge = 0.012f;
     const float ShowTime = 4f, FadeTime = 0.4f, Drain = 1.6f;
 
     static readonly Color Back = new Color(0.1f, 0.07f, 0.05f, 0.85f), Fill = new Color(0.80f, 0.20f, 0.13f);

@@ -5,15 +5,18 @@ ModelImporter:
   internalIDToNameTable:
   - first:
       74: 7400001122334458201
-    second: Carve
+    second: Eager
   - first:
       74: 7400001122334458203
-    second: Bite
+    second: Gorge
   - first:
       74: 7400001122334458205
-    second: Point
+    second: Tear
   - first:
       74: 7400001122334458207
+    second: Point
+  - first:
+      74: 7400001122334458209
     second: Cower
   externalObjects:
   - first:
@@ -21,6 +24,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Diner
     second: {fileID: 2100000, guid: c0092fc07f64a9394f16dae72ac848de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Maw
+    second: {fileID: 2100000, guid: e0e0f85ef379af603833da995d6b16cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teeth
+    second: {fileID: 2100000, guid: 2ec17398879f32d0a7ee6390a2fb496e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sauce
+    second: {fileID: 2100000, guid: 2dac56be1026efb66ddc51202692242a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pasta
+    second: {fileID: 2100000, guid: eead9fbfcdfe12ef69d15825fff66de0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -49,8 +72,8 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Carve
-      takeName: Diner|Carve
+      name: Eager
+      takeName: Diner|Eager
       internalID: 7400001122334458201
       firstFrame: 0
       lastFrame: 48
@@ -78,11 +101,40 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Bite
-      takeName: Diner|Bite
+      name: Gorge
+      takeName: Diner|Gorge
       internalID: 7400001122334458203
       firstFrame: 0
-      lastFrame: 105
+      lastFrame: 72
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Tear
+      takeName: Diner|Tear
+      internalID: 7400001122334458205
+      firstFrame: 0
+      lastFrame: 78
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -109,7 +161,7 @@ ModelImporter:
     - serializedVersion: 16
       name: Point
       takeName: Diner|Point
-      internalID: 7400001122334458205
+      internalID: 7400001122334458207
       firstFrame: 0
       lastFrame: 60
       wrapMode: 0
@@ -138,7 +190,7 @@ ModelImporter:
     - serializedVersion: 16
       name: Cower
       takeName: Diner|Cower
-      internalID: 7400001122334458207
+      internalID: 7400001122334458209
       firstFrame: 0
       lastFrame: 48
       wrapMode: 0

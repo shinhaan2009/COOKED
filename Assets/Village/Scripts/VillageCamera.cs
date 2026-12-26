@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 /// 그래서 토마토가 가게 처마 밑에 서도 건물이 화면을 가리지 않는다.
 /// 마을 밖 농장처럼 트인 곳에서는 옆으로도 토마토를 따라간다.
 /// 마우스 스크롤로 확대(위)하고 축소(아래)한다. 가까이 갈수록 눈높이가 낮아져 토마토가 화면 가운데에 온다.
+/// Home을 정하면 집 안에서는 방 안에 들어가 비춘다. 집의 벽과 지붕은 숨기지 않는다.
 /// </summary>
 public class VillageCamera : MonoBehaviour
 {
@@ -56,6 +57,13 @@ public class VillageCamera : MonoBehaviour
     [Tooltip("확대와 축소가 따라잡는 데 걸리는 시간 (초)")]
     [SerializeField, Min(0f)] float zoomSmoothTime = 0.12f;
 
+    [Header("집 안")]
+    [Tooltip("카메라가 따라 들어갈 집. 비워 두면 쓰지 않는다")]
+    [SerializeField] HomeRoom home;
+
+    // 집을 드나들 때 카메라가 따라 움직이는 시간
+    const float HomeSmoothTime = 0.3f;
+
     // 가장 확대했을 때의 구도
     const float NearHeight = 1.5f;
     const float NearLookHeight = 0.62f;
@@ -72,6 +80,12 @@ public class VillageCamera : MonoBehaviour
     float watchDistance;
     float watching;         // 0이면 평소, 1이면 대화 구도
     float watchVelocity;
+
+    Camera lens;
+    float outsideView;      // 밖에서의 화각
+    bool atHome;
+    float indoors;          // 0이면 밖, 1이면 방 안의 구도
+    float indoorsVelocity;
 
     Vector3 focus;
     Vector3 velocity;
@@ -98,6 +112,12 @@ public class VillageCamera : MonoBehaviour
         }
         focus = target.position;
         zoom = targetZoom = distance;
+        if (home != null && TryGetComponent(out lens))
+        {
+            outsideView = lens.fieldOfView;
+            atHome = home.Contains(target.position, false);
+            indoors = atHome ? 1f : 0f;
+        }
         Place();
     }
 
@@ -113,6 +133,11 @@ public class VillageCamera : MonoBehaviour
         // 대화 구도에서 돌아올 때도 천천히 물러난다
         zoom = Mathf.SmoothDamp(zoom, watch ? Mathf.Min(watchDistance, targetZoom) : targetZoom, ref zoomVelocity, Mathf.Lerp(zoomSmoothTime, WatchSmoothTime, watch ? 1f : watching * 2f));
         focus = Vector3.SmoothDamp(focus, watch ? (target.position + watched.position) * 0.5f : target.position, ref velocity, Mathf.Lerp(smoothTime, WatchSmoothTime, watch ? 1f : watching));
+        if (lens != null)
+        {
+            atHome = home.Contains(target.position, atHome);
+            indoors = Mathf.SmoothDamp(indoors, atHome ? 1f : 0f, ref indoorsVelocity, HomeSmoothTime);
+        }
         Place();
     }
 
@@ -139,7 +164,36 @@ public class VillageCamera : MonoBehaviour
         float lookSide = Mathf.Lerp(Mathf.Lerp(1f, 0.8f, t), 1f, open);
         float side = Mathf.Clamp(focus.x * follow, -limit, limit);
 
-        transform.position = new Vector3(side, up, focus.z - zoom);
-        transform.LookAt(new Vector3(focus.x * lookSide, look, focus.z + lookAhead * t));
+        Vector3 eye = new Vector3(side, up, focus.z - zoom);
+        Vector3 lookAt = new Vector3(focus.x * lookSide, look, focus.z + lookAhead * t);
+        if (lens != null) EnterHome(ref eye, ref lookAt);
+        transform.position = eye;
+        transform.LookAt(lookAt);
+    }
+
+    void EnterHome(ref Vector3 eye, ref Vector3 lookAt)
+    {
+        // 밖에 있을 때는 앞벽 뒤로 물러나지 않는다. 모자란 거리는 위로 올라가 채운다
+        if (eye.z < home.FrontEdge)
+        {
+            eye.z = home.FrontEdge;
+            float back = Mathf.Max(focus.z - eye.z, 0f);
+            float near = Mathf.InverseLerp(distance, minDistance, back);
+            lookAt.y = Mathf.Lerp(lookAt.y, NearLookHeight + focus.y, near);
+            eye.y = back < minDistance
+                ? HomeRoom.Rise(back, minDistance, NearHeight, NearLookHeight) + focus.y
+                : Mathf.Min(eye.y, Mathf.Lerp(height, NearHeight + focus.y, near) + Mathf.Max(eye.y - height, 0f) * (1f - near));
+        }
+        if (indoors > 0.001f)
+        {
+            home.Frame(focus, zoom, minDistance, out Vector3 roomEye, out Vector3 roomLook);
+            // 높이는 문에 닿기 전에 먼저 맞춰, 문을 지날 때 위아래로 출렁이지 않게 한다
+            float low = Mathf.Lerp(eye.y, roomEye.y, Mathf.SmoothStep(0f, 1f, indoors * 2.5f));
+            eye = Vector3.Lerp(eye, roomEye, indoors);
+            eye.y = low;
+            lookAt = Vector3.Lerp(lookAt, roomLook, indoors);
+        }
+        eye = home.ThroughDoor(eye);
+        lens.fieldOfView = Mathf.Lerp(outsideView, home.FieldOfView, indoors);
     }
 }

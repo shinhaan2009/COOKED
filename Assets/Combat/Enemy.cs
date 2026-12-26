@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// 식칼을 든 사람 적. 플레이어를 보거나 총소리를 들으면 쫓아가고, 가까우면 식칼을 들어 올렸다가 내려친다.
+/// 식칼을 든 사람 적. 플레이어를 보거나 총소리를 들으면 쫓아가고, 가까우면 몸을 감았다가 한 발 내디디며 칼로 비스듬히 벤다.
 /// 플레이어가 갈 수 없는 곳으로 벗어나면 제자리로 돌아가며 회복한다.
 /// 씬에 VillageWalkArea가 있어야 움직인다. 프리팹을 그 구역 안에 놓으면 된다.
 /// </summary>
@@ -28,19 +28,19 @@ public class Enemy : MonoBehaviour
     [Tooltip("쫓아가는 속도 (m/s). 플레이어는 2.4, 조준하면 1.0이다")]
     [SerializeField, Min(0.1f)] float chaseSpeed = 1.9f;
     [SerializeField, Min(0f)] float damage = 20f;
-    [Tooltip("이 거리에서 식칼을 들어 올린다 (m)")]
-    [SerializeField, Min(0.5f)] float attackDistance = 1.45f;
+    [Tooltip("이 거리에서 칼을 휘두르기 시작한다 (m)")]
+    [SerializeField, Min(0.5f)] float attackDistance = 1.25f;
     [Tooltip("내려치는 순간 이 거리 안에 있으면 맞는다 (m)")]
-    [SerializeField, Min(0.5f)] float attackReach = 1.65f;
+    [SerializeField, Min(0.5f)] float attackReach = 1.45f;
 
     enum State { Waiting, Chasing, Attacking, Flinching, Returning, Dead }
 
     // 동작 파일(anim_cook.py)의 시간과 맞춘 값
-    const float WalkClipSpeed = 1.236f;                      // Walk를 원래 빠르기로 재생할 때 발이 미끄러지지 않는 속도
+    const float WalkClipSpeed = 1.404f;                      // Walk를 원래 빠르기로 재생할 때 발이 미끄러지지 않는 속도
     const float StrikeTime = 0.68f, AttackLength = 1.5f, FlinchLength = 0.43f;
-    const float LungeStart = 0.56f, LungeEnd = 0.72f, LungeSpeed = 1.5f;
+    const float LungeStart = 0.5f, LungeEnd = 0.667f, LungeSpeed = 1.53f, LungeStop = 0.95f;   // 앞발을 내디디며 0.255m 나아간다
 
-    const float ChaseTurn = 260f, AimTurn = 110f;            // 몸을 돌리는 속도 (도/초). 식칼을 든 뒤에는 느려서 옆으로 피할 수 있다
+    const float ChaseTurn = 260f, AimTurn = 110f;            // 몸을 돌리는 속도 (도/초). 칼을 치켜든 뒤에는 느려서 옆으로 피할 수 있다
     const float StrikeAngle = 55f, StartAngle = 25f;
     const float Rest = 0.35f, Turns = 0.55f;                 // 한 번 친 뒤 쉬는 시간, 다른 적과 공격이 겹치지 않는 간격
     const float FlinchAgain = 1.3f;                          // 연달아 맞아도 이 시간 안에는 다시 움찔하지 않는다
@@ -61,7 +61,7 @@ public class Enemy : MonoBehaviour
     PlayerHealth player;
     State state;
     int shownState;
-    float health, stateTime, speed, readyAt, nextFlinch, unreachable, nextPath, nextLook, groundY;
+    float health, stateTime, speed, moved, readyAt, nextFlinch, unreachable, nextPath, nextLook, groundY;
     bool struck;
     Vector3 post;
     Quaternion postFacing;
@@ -132,8 +132,8 @@ public class Enemy : MonoBehaviour
         transform.position = post = start.position;
         postFacing = transform.rotation;
         agent = gameObject.AddComponent<NavMeshAgent>();
-        agent.radius = 0.3f;
-        agent.height = 1.8f;
+        agent.radius = 0.25f;
+        agent.height = 1.5f;
         agent.acceleration = 100f;                           // 빨라지고 느려지는 것은 speed로 정한다
         agent.autoBraking = false;
         agent.updatePosition = false;
@@ -205,7 +205,7 @@ public class Enemy : MonoBehaviour
         {
             bool walking = speed > 0.1f;
             Play(walking ? WalkState : IdleState, Blend, false);
-            animator.speed = walking ? Mathf.Max(speed / WalkClipSpeed, 0.4f) : 1f;
+            animator.speed = walking ? Mathf.Max(moved / WalkClipSpeed, 0.4f) : 1f;
         }
         else animator.speed = 1f;
     }
@@ -316,7 +316,7 @@ public class Enemy : MonoBehaviour
     void Attack(Vector3 toPlayer, bool playerAlive)
     {
         if (stateTime < StrikeTime && playerAlive) TurnTo(toPlayer, AimTurn);
-        if (stateTime > LungeStart && stateTime < LungeEnd && toPlayer.magnitude > 1.1f) agent.Move(transform.forward * (LungeSpeed * Time.deltaTime));
+        if (stateTime > LungeStart && stateTime < LungeEnd && toPlayer.magnitude > LungeStop) agent.Move(transform.forward * (LungeSpeed * Time.deltaTime));
         if (!struck && stateTime >= StrikeTime)
         {
             struck = true;
@@ -340,6 +340,8 @@ public class Enemy : MonoBehaviour
         // 길은 평평하므로 밭고랑의 높이는 실제 땅에서 잰다. 자기 충돌체 안에서 시작한 광선은 자신에게 맞지 않는다
         if (Physics.Raycast(new Vector3(next.x, groundY + 0.5f, next.z), Vector3.down, out RaycastHit ground, 1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             groundY = Mathf.Lerp(groundY, ground.point.y, 1f - Mathf.Exp(-Time.deltaTime * 12f));
+        // 모퉁이를 돌거나 동료를 피하면 speed보다 느리게 나아가므로, 발은 실제로 움직인 거리에 맞춘다
+        moved = Mathf.Lerp(moved, Flat(next - transform.position).magnitude / Time.deltaTime, 1f - Mathf.Exp(-Time.deltaTime * 15f));
         transform.position = new Vector3(next.x, groundY, next.z);
     }
 

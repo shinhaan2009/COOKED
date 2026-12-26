@@ -7,3 +7,11 @@
 Tomatolus (sad): [TEMP] The brother notices Tomatolio.
 Tomatolio (sad): [TEMP] Tomatolio answers.
 Tomatolus (pain): [TEMP] Run.
+
+=== Korean
+# 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
+# 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
+
+토마톨루스 (sad): [임시] 형이 토마톨리오를 알아본다.
+토마톨리오 (sad): [임시] 토마톨리오가 대답한다.
+토마톨루스 (pain): [임시] 도망쳐.
