@@ -58,6 +58,15 @@ public class PlayerStats : MonoBehaviour
         Changed?.Invoke();
     }
 
+    /// <summary>스탯의 최댓값과 지금 값을 함께 올린다. 레벨과 특성이 쓴다.</summary>
+    public void Raise(string statName, float amount)
+    {
+        Stat stat = stats.Find(s => s.name == statName);
+        if (stat == null) return;
+        stat.max = Mathf.Max(1f, stat.max + amount);
+        AddStat(statName, amount);
+    }
+
     // 플레이 중에 Inspector에서 고친 값도 화면에 바로 보이게 한다
     void OnValidate()
     {

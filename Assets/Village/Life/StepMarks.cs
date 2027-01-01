@@ -22,6 +22,31 @@ public class StepMarks : MonoBehaviour
     const float Lift = 0.012f;
     const int Steps = 8;                                    // 발자국 그림은 옆으로 8칸이고, 오른쪽 칸일수록 흐리다
 
+    /// <summary>발을 디뎠을 때: 디딘 사람, 흙인지(아니면 마루나 돌), 걷는 속도(m/s). 소리를 내는 쪽이 듣는다.</summary>
+    public static event System.Action<Transform, bool, float> Stepped;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Clear()
+    {
+        Stepped = null;
+        instance = null;
+    }
+
+    static StepMarks instance;
+
+    /// <summary>땅에서 흙먼지를 일으킨다. 흙에서 벌레가 솟을 때 쓴다.</summary>
+    public static void Kick(Vector3 place, int puffs)
+    {
+        if (instance == null) return;
+        for (int i = 0; i < puffs; i++)
+        {
+            Vector2 around = Random.insideUnitCircle * 0.9f;
+            Color color = instance.dustColor;
+            color.a *= 1.6f;
+            SmokePuffs.Emit(instance.dust, place + new Vector3(around.x * 0.15f, 0.05f, around.y * 0.15f), new Vector3(around.x, Random.Range(0.4f, 1f), around.y), 0.34f, 0.9f, color);
+        }
+    }
+
     class Foot
     {
         public Transform body, bone, toe;
@@ -45,6 +70,7 @@ public class StepMarks : MonoBehaviour
 
     void Awake()
     {
+        instance = this;
         prints = new Print[maxPrints];
         corners = new Vector3[maxPrints * 4];
         normals = new Vector3[maxPrints * 4];
@@ -140,6 +166,7 @@ public class StepMarks : MonoBehaviour
         if (!TryGround(foot.body, sole, out RaycastHit ground)) return;
 
         bool soft = IsSoft(ShotSurfaces.MaterialAt(ground));
+        Stepped?.Invoke(foot.body, soft, speed);
         int puffs = Mathf.RoundToInt((soft ? 2f : 1f) + speed * 1.5f);
         for (int i = 0; i < puffs; i++)
         {

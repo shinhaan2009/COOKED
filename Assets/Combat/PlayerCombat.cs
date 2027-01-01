@@ -55,7 +55,9 @@ public class PlayerCombat : MonoBehaviour
     void OnHit(RaycastHit hit)
     {
         Enemy enemy = hit.collider.GetComponentInParent<Enemy>();
-        if (enemy != null) enemy.TakeHit(ShotDamage);
+        if (enemy != null) enemy.TakeHit(ShotDamage * enemy.Weakness);
+        Shootable thing = hit.collider.GetComponentInParent<Shootable>();
+        if (thing != null) thing.Strike(ShotDamage, hit);
     }
 
     void OnEnemyDied(Enemy enemy)

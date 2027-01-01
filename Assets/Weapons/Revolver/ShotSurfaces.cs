@@ -48,9 +48,20 @@ public static class ShotSurfaces
 
     /// <summary>
     /// 눈에 보이는 것 가운데 minDistance보다 먼 가장 가까운 표면을 찾는다.
-    /// ignore에 속한 것, 보이지 않는 벽, 화면에서 숨긴 지붕은 지나친다.
+    /// ignore에 속한 것, 보이지 않는 벽, 화면에서 숨긴 지붕은 지나친다. 몸(ShotBody)은 눈에 보이는 모양 그대로 맞는다.
     /// </summary>
     public static bool TryHit(Ray ray, float range, LayerMask layers, Transform ignore, float minDistance, out RaycastHit nearest)
+    {
+        bool found = TryHitWorld(ray, range, layers, ignore, minDistance, out nearest);
+        if (!ShotBody.TryHit(ray, found ? nearest.distance : range, ignore, minDistance, out RaycastHit body)) return found;
+        nearest = body;
+        return true;
+    }
+
+    /// <summary>몸(ShotBody)은 빼고, 땅과 건물 같은 것만 맞힌다. 튄 방울이 떨어질 곳을 찾을 때 쓴다.</summary>
+    public static bool TryHitWorld(Ray ray, float range, out RaycastHit nearest) => TryHitWorld(ray, range, Physics.DefaultRaycastLayers, null, 0f, out nearest);
+
+    static bool TryHitWorld(Ray ray, float range, LayerMask layers, Transform ignore, float minDistance, out RaycastHit nearest)
     {
         nearest = default;
         bool found = false;
@@ -58,9 +69,10 @@ public static class ShotSurfaces
         for (int i = 0; i < count; i++)
         {
             if (hits[i].distance < minDistance || (found && hits[i].distance >= nearest.distance)) continue;
-            if (hits[i].transform.IsChildOf(ignore)) continue;
+            if ((ignore != null && hits[i].transform.IsChildOf(ignore)) || ShotBody.Of(hits[i].collider) != null) continue;
             Renderer view = ViewOf(hits[i].collider);
-            if (view == null || !view.enabled) continue;
+            if (view == null && hits[i].collider.GetComponentInParent<Shootable>() == null) continue;
+            if (view != null && (!view.enabled || view.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly)) continue;
             nearest = hits[i];
             found = true;
         }

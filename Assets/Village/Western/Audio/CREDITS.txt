@@ -1,0 +1,13 @@
+마을 소리와 음악의 출처
+
+음악 (Arrival, Standoff, Aftermath, Card, Wander_*)은 이 게임을 위해 새로 쓴 곡이다. 영화의 음악은 쓰지 않았다.
+악기는 녹음된 음을 이어 연주했다.
+- 관현악기: VSCO 2 Community Edition (Versilian Studios), CC0. npm tiny-orchestra
+- 기타: tonejs-instruments (Nicholaus Brosowsky), CC BY 3.0. 음 높이와 길이를 바꾸고 울림을 더했다.
+  https://github.com/nbrosowsky/tonejs-instruments  https://creativecommons.org/licenses/by/3.0/
+  ** 게임을 공개할 때 이 이름을 크레딧에 적어야 한다. **
+
+효과음은 모두 실제 녹음을 자르고 높낮이를 바꾼 것이다. CC0.
+- Boot, Creak_1~3, Bell: Kenney (npm game-sound-effects)
+- Spur, Crow, Shot_Echo, Wind_Howl: OpenGameArt의 CC0 녹음 (npm game-sound-effects)
+- Wind_Low: Freesound 352421 (joseph.larralde), Creak_4: 219499 (JarredGibb), Board: 148466 (conleec)

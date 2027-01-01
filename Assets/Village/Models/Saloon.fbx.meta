@@ -67,53 +67,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Rubber
-    second: {fileID: 2100000, guid: 424e98af983797d814cc1837d61971f3, type: 2}
+      name: V_ClapOrange
+    second: {fileID: 2100000, guid: bad49fec04d3d6570dba71b6e6b11ad5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_GlassBlue
-    second: {fileID: 2100000, guid: c33b184fd12b4de9e6f046e66fd33f6e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Neon
-    second: {fileID: 2100000, guid: 83504a6e92daf8034cd69293fc84ba63, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Screen
-    second: {fileID: 2100000, guid: eddbb0338fe4f72dda9d4e4bf166bc54, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_FrontRed
-    second: {fileID: 2100000, guid: 77b43feea9b667d0a8cbe6ffc16a2ca5, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_FrontBare
-    second: {fileID: 2100000, guid: 1699b81690f96b65cd2ab96aabc3a331, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_ShopSigns
-    second: {fileID: 2100000, guid: 912762d85f9cbdb47778020ad477c94e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Tin
-    second: {fileID: 2100000, guid: 0900c5e5b401ad7fea2f750edc4dbd9b, type: 2}
+      name: V_WallPaint
+    second: {fileID: 2100000, guid: 047465a678cea5a633a3607188853987, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: V_Iron
     second: {fileID: 2100000, guid: abf9869037ead6923c74766272463808, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Gilt
-    second: {fileID: 2100000, guid: 7fd4bed0eb557e5a665029114c7dd781, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -137,18 +102,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: V_ClearGlass
+    second: {fileID: 2100000, guid: 12660813ed76eb36fd573dd01cd26eed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: V_Coal
     second: {fileID: 2100000, guid: 376f9fb1dd1681e320dec875b288e6e3, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Bottle
-    second: {fileID: 2100000, guid: bc1e54d965b88705686cb587a3a8d21a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_BottleBrown
-    second: {fileID: 2100000, guid: 2b019b7a8c98ea6f911e4d685e44c9ad, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

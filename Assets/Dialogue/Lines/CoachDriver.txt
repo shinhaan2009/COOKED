@@ -4,18 +4,18 @@
 # --- 아래는 다시 말을 걸었을 때의 대사입니다. 맨 마지막 부분은 계속 되풀이됩니다.
 # #로 시작하는 줄은 게임에 나오지 않습니다.
 
-Coach Driver (smile): [TEMP] First line of the coach driver.
-Tomatolio: [TEMP] Tomatolio's reply.
-Coach Driver (surprised): [TEMP] Last line of the first talk.
+Coach Driver (smile): Howdy, Tomatolio. Headed somewhere today?
+Tomatolio: Could you take me to the restaurant? I want to see where my brother went.
+Coach Driver (surprised): All the way there, huh? Well, hop aboard when you're ready.
 ---
-Coach Driver: [TEMP] A short line when you talk again.
+Coach Driver: All aboard for the restaurant! Just hop in when you're ready.
 
 === Korean
 # 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
 # 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
 
-마부 (smile): [임시] 마부의 첫 대사.
-토마톨리오: [임시] 토마톨리오의 대답.
-마부 (surprised): [임시] 첫 대화의 마지막 대사.
+마부 (smile): 이봐, 토마톨리오. 오늘은 어디로 가나?
+토마톨리오: 레스토랑에 데려다주실 수 있어요? 형이 간 곳을 보고 싶어요.
+마부 (surprised): 거기까지 직접 가 보겠다고? 좋아, 준비되면 올라타게.
 ---
-마부: [임시] 다시 말을 걸었을 때의 짧은 대사.
+마부: 레스토랑으로 가는 마차라네! 준비되면 올라타게.
