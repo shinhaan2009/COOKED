@@ -28,7 +28,8 @@ public class BulletMarks : MonoBehaviour
     /// <summary>hit 자리에 자국을 남긴다. 자국을 붙일 만큼 넓지 않은 곳이나 움직이는 물체에는 남기지 않는다.</summary>
     public static void Add(RaycastHit hit, Material material)
     {
-        if (hit.rigidbody != null || hit.collider is CharacterController || hit.collider.GetComponentInParent<Animator>() != null) return;
+        if (hit.rigidbody != null || hit.collider is CharacterController || hit.collider.GetComponentInParent<Animator>() != null
+            || hit.collider.GetComponentInParent<Shootable>() != null) return;
         if (instance == null) instance = new GameObject("Bullet marks").AddComponent<BulletMarks>();
         instance.Place(hit, material);
     }
@@ -74,7 +75,7 @@ public class BulletMarks : MonoBehaviour
     }
 
     // 자국의 네 귀퉁이가 모두 같은 표면에 닿는지 보고, 울퉁불퉁한 땅에서는 그 기울기에 맞춘다
-    static bool Fit(RaycastHit hit, float size, out Pose pose)
+    public static bool Fit(RaycastHit hit, float size, out Pose pose)
     {
         Quaternion turn = Quaternion.LookRotation(hit.normal) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
         float reach = size * 0.35f, depth = size * 0.35f;

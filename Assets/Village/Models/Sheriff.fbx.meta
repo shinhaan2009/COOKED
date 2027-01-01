@@ -27,18 +27,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Shingle
-    second: {fileID: 2100000, guid: 5c520afc5cff171461e287f82d92d7e7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: V_Cloth
     second: {fileID: 2100000, guid: 5b0c0f27a9987559c9559b5e937acf28, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Metal
-    second: {fileID: 2100000, guid: cc4b014f1f952a8e926412fb51f99549, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -47,18 +37,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Plastic
-    second: {fileID: 2100000, guid: 7c8c32aca3accaa6dfdc65c4fae73482, type: 2}
+      name: V_StoneTan
+    second: {fileID: 2100000, guid: e95b859e631118c4501a6f7b9492496c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Rubber
-    second: {fileID: 2100000, guid: 424e98af983797d814cc1837d61971f3, type: 2}
+      name: V_Brick
+    second: {fileID: 2100000, guid: 8f20cc76634b39b3282bb977dbeff6f7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_FrontBare
-    second: {fileID: 2100000, guid: 1699b81690f96b65cd2ab96aabc3a331, type: 2}
+      name: V_WallPaint
+    second: {fileID: 2100000, guid: 047465a678cea5a633a3607188853987, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -77,8 +67,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Rope
-    second: {fileID: 2100000, guid: e4fdade189d5df07171947a6ddf634d0, type: 2}
+      name: V_Gilt
+    second: {fileID: 2100000, guid: 7fd4bed0eb557e5a665029114c7dd781, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

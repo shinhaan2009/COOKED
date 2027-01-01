@@ -27,18 +27,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_PaintTeal
-    second: {fileID: 2100000, guid: ee055d48b461b6f06db9a4bc96e23066, type: 2}
+      name: V_PaintRed
+    second: {fileID: 2100000, guid: 42505dac2a5b6ae0b1859b0e220fb2b4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: V_PaintMustard
     second: {fileID: 2100000, guid: 085d1da7fe748ef888004510d6478b2c, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_PaintCream
-    second: {fileID: 2100000, guid: 801fd5db206a645eeca793f3ca2bb320, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -62,18 +57,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_FrontTeal
-    second: {fileID: 2100000, guid: a89cb36bfcd58d168b8e8dd86a4a2f39, type: 2}
+      name: V_ClapMint
+    second: {fileID: 2100000, guid: ea316eb1441682e8e964cde647cdc7c2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_FrontCream
-    second: {fileID: 2100000, guid: 1f5d1e97db766142d72b4699bcd4050d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_FrontBare
-    second: {fileID: 2100000, guid: 1699b81690f96b65cd2ab96aabc3a331, type: 2}
+      name: V_WallPaint
+    second: {fileID: 2100000, guid: 047465a678cea5a633a3607188853987, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -97,16 +87,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: V_Rope
-    second: {fileID: 2100000, guid: e4fdade189d5df07171947a6ddf634d0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: V_Canvas
-    second: {fileID: 2100000, guid: e8fbb80034e889aa4dff18afa8d345d3, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: V_CanvasGreen
     second: {fileID: 2100000, guid: eaf1c4d62a10bd82fd515f946d2df220, type: 2}
   - first:
@@ -127,8 +107,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: V_Curtain
+    second: {fileID: 2100000, guid: f18ded0a6a57970e8c1efda48db49f57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: V_Flame
     second: {fileID: 2100000, guid: 46950497c9b2720c7c7f6c125b91a5b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: V_ClearGlass
+    second: {fileID: 2100000, guid: 12660813ed76eb36fd573dd01cd26eed, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

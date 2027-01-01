@@ -11,5 +11,9 @@ public class StagecoachRide : Interactable
 
     public override bool Available => !SceneTravel.Traveling && (always || Objectives.Target == transform);
 
-    public override void Use(Transform player) => SceneTravel.Go(scene);
+    public override void Use(Transform player)
+    {
+        if (TryGetComponent(out CoachFare fare) && !fare.Pay()) return;
+        SceneTravel.Go(scene);
+    }
 }

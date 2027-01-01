@@ -16,8 +16,12 @@ public class VillagerTalk : Interactable
     // 카메라에서 볼 때 둘이 겹치면 토마토가 옆으로 비켜선다: 옆과 앞뒤 거리 (m), 걸을 수 있는 시간 (초)
     const float Beside = 1.3f, FrontBack = 0.7f, StepTime = 2.5f;
 
+    /// <summary>말을 걸었을 때. 대사가 나오기 전이다.</summary>
+    public static event Action<VillagerTalk> Started;
     /// <summary>대화를 끝까지 마쳤을 때.</summary>
     public static event Action<VillagerTalk> Finished;
+    /// <summary>처음 말을 걸었을 때 대사보다 먼저 보여 줄 연출. 주민과 그 이름(영어)을 받는다. 없으면 바로 대사가 나온다.</summary>
+    public static Func<VillagerTalk, string, IEnumerator> Introduction;
 
     Villager villager;
     VillagerWalk walk;
@@ -26,7 +30,11 @@ public class VillagerTalk : Interactable
     public override bool Available => lines != null && (walk == null || !walk.Upset);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Clear() => Finished = null;
+    static void Clear()
+    {
+        Started = Finished = null;
+        Introduction = null;
+    }
 
     void Awake()
     {
@@ -62,6 +70,8 @@ public class VillagerTalk : Interactable
         if (walk != null) walk.Engage(true);
         if (view != null) view.Watch(transform, CameraDistance);
         Coroutine step = movement != null ? StartCoroutine(StandBeside(movement, view)) : null;
+        Started?.Invoke(this);
+        if (talks == 0 && Introduction != null) yield return Introduction(this, NameIn(stats));
         Dialogue.LineStarted += Act;
 
         yield return Dialogue.Play(lines, talks++);
@@ -80,6 +90,15 @@ public class VillagerTalk : Interactable
         if (walk != null) walk.Engage(false);
         PlayerControl.Unlock(this);
         Finished?.Invoke(this);
+    }
+
+    // 첫 대사들에서 주인공이 아닌 사람의 이름을 찾는다
+    string NameIn(PlayerStats stats)
+    {
+        foreach (var part in DialogueLine.Read(lines))
+            foreach (DialogueLine line in part)
+                if (line.Speaker != "" && !line.SaidBy(stats)) return line.Speaker;
+        return "";
     }
 
     // 주민을 바라보게 하고, 한쪽이 다른 쪽의 얼굴을 가리는 자리이면 옆으로 비켜서게 한다

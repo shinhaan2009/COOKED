@@ -48,6 +48,8 @@ public class Revolver : MonoBehaviour
     /// <summary>누군가 총을 쏠 때마다: 총구의 위치와 총알이 날아가 멈춘 곳. 총소리에 놀라는 것들이 듣는다.</summary>
     public static event Action<Vector3, Vector3> Shot;
 
+    /// <summary>쏘고 다시 젖히는 빠르기의 배율.</summary>
+    public float Haste { get; set; } = 1f;
     public Sprite Icon => icon;
     public bool Ready => sinceShot >= cooldown;
 
@@ -97,10 +99,22 @@ public class Revolver : MonoBehaviour
         // 총구가 벽 속에 있어도 벽을 맞히도록 손 위치에서부터 잰다
         if (ShotSurfaces.TryHit(new Ray(transform.position, direction), range, hitLayers, owner, 0f, out RaycastHit hit))
         {
-            for (int i = 0; i < 18; i++)
-                Puff(dust, hit.point + hit.normal * 0.03f, hit.normal * UnityEngine.Random.Range(0.3f, 2f) + UnityEngine.Random.insideUnitSphere * 0.6f,
-                    size: UnityEngine.Random.Range(0.12f, 0.36f), life: UnityEngine.Random.Range(0.35f, 0.9f));
-            BulletMarks.Add(hit, markMaterial);
+            ShotBody flesh = ShotBody.Of(hit.collider);
+            if (flesh != null)
+            {
+                // 몸에 맞으면 흙먼지 대신 과즙이 안개처럼 잠깐 흩어진다
+                for (int i = 0; i < 14; i++)
+                    Puff(dust, hit.point + hit.normal * 0.03f, hit.normal * UnityEngine.Random.Range(0.2f, 1.3f) + UnityEngine.Random.insideUnitSphere * 0.5f,
+                        size: UnityEngine.Random.Range(0.12f, 0.42f), life: UnityEngine.Random.Range(0.2f, 0.55f), Juice.MistOf(flesh.Kind));
+                flesh.Strike(hit, direction);
+            }
+            else
+            {
+                for (int i = 0; i < 18; i++)
+                    Puff(dust, hit.point + hit.normal * 0.03f, hit.normal * UnityEngine.Random.Range(0.3f, 2f) + UnityEngine.Random.insideUnitSphere * 0.6f,
+                        size: UnityEngine.Random.Range(0.12f, 0.36f), life: UnityEngine.Random.Range(0.35f, 0.9f));
+                BulletMarks.Add(hit, markMaterial);
+            }
             Hit?.Invoke(hit);
         }
         Shot?.Invoke(tip, hit.collider != null ? hit.point : tip + direction * range);
@@ -108,7 +122,7 @@ public class Revolver : MonoBehaviour
 
     void Update()
     {
-        sinceShot += Time.deltaTime;
+        sinceShot += Time.deltaTime * Haste;
 
         flashLight.intensity = Mathf.Lerp(FlashBrightness, 0f, sinceShot / FlashTime);
         if (sinceShot > FlashTime) flash.SetActive(false);
@@ -196,10 +210,11 @@ public class Revolver : MonoBehaviour
         return puffs;
     }
 
-    static void Puff(ParticleSystem puffs, Vector3 position, Vector3 velocity, float size, float life)
+    static void Puff(ParticleSystem puffs, Vector3 position, Vector3 velocity, float size, float life, Color? color = null)
     {
         puffs.Emit(new ParticleSystem.EmitParams
         {
+            startColor = color ?? puffs.main.startColor.color,
             position = position,
             velocity = velocity,
             startSize = size,

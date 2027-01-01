@@ -6,6 +6,7 @@ using UnityEngine.AI;
 /// <summary>
 /// 식칼을 든 사람 적. 플레이어를 보거나 총소리를 들으면 쫓아가고, 가까우면 몸을 감았다가 한 발 내디디며 칼로 비스듬히 벤다.
 /// 플레이어가 갈 수 없는 곳으로 벗어나면 제자리로 돌아가며 회복한다.
+/// 총에 맞은 부위에 따라 반응한다: 다리는 절뚝이고, 칼 든 팔은 공격이 약하고 뜸해지고, 머리는 크게 다친다.
 /// 씬에 VillageWalkArea가 있어야 움직인다. 프리팹을 그 구역 안에 놓으면 된다.
 /// </summary>
 [RequireComponent(typeof(Animator))]
@@ -36,6 +37,7 @@ public class Enemy : MonoBehaviour
     enum State { Waiting, Chasing, Attacking, Flinching, Returning, Dead }
 
     // 동작 파일(anim_cook.py)의 시간과 맞춘 값
+    const float LeftStance = 0.25f;                          // Walk에서 왼발로 서 있는 가운데 때 (0~1)
     const float WalkClipSpeed = 1.404f;                      // Walk를 원래 빠르기로 재생할 때 발이 미끄러지지 않는 속도
     const float StrikeTime = 0.68f, AttackLength = 1.5f, FlinchLength = 0.43f;
     const float LungeStart = 0.5f, LungeEnd = 0.667f, LungeSpeed = 1.53f, LungeStop = 0.95f;   // 앞발을 내디디며 0.255m 나아간다
@@ -43,6 +45,9 @@ public class Enemy : MonoBehaviour
     const float ChaseTurn = 260f, AimTurn = 110f;            // 몸을 돌리는 속도 (도/초). 칼을 치켜든 뒤에는 느려서 옆으로 피할 수 있다
     const float StrikeAngle = 55f, StartAngle = 25f;
     const float Rest = 0.35f, Turns = 0.55f;                 // 한 번 친 뒤 쉬는 시간, 다른 적과 공격이 겹치지 않는 간격
+    const float HeadDamage = 2f, LimbDamage = 0.65f;         // 부위에 따른 피해의 배율
+    const float LegFlinch = 0.8f, HeadFlinch = 0.9f, KneelTime = 2.2f;      // 다리, 머리를 맞았을 때와 두 다리를 다 맞아 주저앉는 시간
+    const float WeakArm = 0.45f, SlowArm = 1.1f;             // 칼 든 팔을 다치면 줄어드는 피해의 비율과 늘어나는 쉬는 시간 (초)
     const float FlinchAgain = 1.3f;                          // 연달아 맞아도 이 시간 안에는 다시 움찔하지 않는다
     const float CallDistance = 9f, GiveUpTime = 3f, HealPerSecond = 25f;
     const float Acceleration = 5f, Blend = 0.12f;
@@ -58,6 +63,10 @@ public class Enemy : MonoBehaviour
     NavMeshPath path;
     CapsuleCollider body;
     EnemyHealthBar bar;
+    ShotBody flesh;
+    HurtPose hurt;
+    ShotBody.Wound? wound;                                   // 방금 맞은 자리
+    float flinchTime = FlinchLength, poolAt = -1f;
     PlayerHealth player;
     State state;
     int shownState;
@@ -84,6 +93,13 @@ public class Enemy : MonoBehaviour
     public float FreshnessReward => freshnessReward;
     public float Health => health;
     public bool IsDead => state == State.Dead;
+    /// <summary>방금 맞은 부위의 피해 배율.</summary>
+    public float Weakness => wound?.part switch
+    {
+        ShotBody.Part.Head => HeadDamage,
+        ShotBody.Part.Arm or ShotBody.Part.Leg => LimbDamage,
+        _ => 1f,
+    };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Clear()
@@ -99,6 +115,9 @@ public class Enemy : MonoBehaviour
         animator = GetComponent<Animator>();
         body = GetComponent<CapsuleCollider>();
         path = new NavMeshPath();
+        flesh = ShotBody.Add(gameObject, Juice.Kind.Blood);
+        flesh.Struck += hit => wound = hit;
+        hurt = HurtPose.Add(gameObject, LeftStance, armed: true, heals: false);
         health = maxHealth;
     }
 
@@ -147,14 +166,21 @@ public class Enemy : MonoBehaviour
         if (state == State.Dead || Unaware) return false;
         health = Mathf.Max(0f, health - amount);
         bar.Show(health / maxHealth);
+        ShotBody.Part? part = wound?.part;
+        bool couldStand = !hurt.BothLegs;
+        if (wound.HasValue) hurt.Hurt(wound.Value, health > 0f ? 0.55f : 0f);
+        wound = null;
         if (health <= 0f)
         {
             Die();
             return true;
         }
-        if (Time.time >= nextFlinch)
+        bool falls = couldStand && hurt.BothLegs;
+        if (falls) hurt.Collapse(KneelTime);
+        if (falls || Time.time >= nextFlinch)
         {
             nextFlinch = Time.time + FlinchAgain;
+            flinchTime = falls ? KneelTime + 0.5f : part == ShotBody.Part.Leg ? LegFlinch : part == ShotBody.Part.Head ? HeadFlinch : FlinchLength;
             Enter(State.Flinching);
             Play(HitState, 0.05f, true);
         }
@@ -187,7 +213,7 @@ public class Enemy : MonoBehaviour
                 break;
 
             case State.Flinching:
-                if (stateTime > FlinchLength) Enter(State.Chasing);
+                if (stateTime > flinchTime) Enter(State.Chasing);
                 break;
 
             case State.Returning:
@@ -205,7 +231,7 @@ public class Enemy : MonoBehaviour
         {
             bool walking = speed > 0.1f;
             Play(walking ? WalkState : IdleState, Blend, false);
-            animator.speed = walking ? Mathf.Max(moved / WalkClipSpeed, 0.4f) : 1f;
+            animator.speed = walking ? Mathf.Max(moved / (WalkClipSpeed * hurt.Stride), 0.4f) : 1f;
         }
         else animator.speed = 1f;
     }
@@ -293,7 +319,7 @@ public class Enemy : MonoBehaviour
         if (agent.pathPending || !agent.hasPath) return 0f;
         Vector3 way = Flat(agent.desiredVelocity.sqrMagnitude > 0.0001f ? agent.desiredVelocity : agent.steeringTarget - transform.position);
         TurnTo(way, ChaseTurn);
-        return pace * Mathf.InverseLerp(100f, 30f, Vector3.Angle(transform.forward, way));      // 뒤돌아선 채로 미끄러지지 않게
+        return pace * hurt.Pace * Mathf.InverseLerp(100f, 30f, Vector3.Angle(transform.forward, way));      // 뒤돌아선 채로 미끄러지지 않게
     }
 
     float Return()
@@ -302,6 +328,7 @@ public class Enemy : MonoBehaviour
         if (Flat(post - transform.position).magnitude < 0.35f)
         {
             Enter(State.Waiting);
+            hurt.Recover();
             return 0f;
         }
         if (Time.time >= nextPath)
@@ -321,11 +348,11 @@ public class Enemy : MonoBehaviour
         {
             struck = true;
             if (playerAlive && toPlayer.magnitude < attackReach && Vector3.Angle(transform.forward, toPlayer) < StrikeAngle)
-                player.TakeHit(damage, transform.position);
+                player.TakeHit(damage * (1f - WeakArm * hurt.RightArm), transform.position);
         }
         if (stateTime >= AttackLength)
         {
-            readyAt = Time.time + Rest;
+            readyAt = Time.time + Rest + SlowArm * hurt.RightArm;
             Enter(State.Chasing);
         }
     }
@@ -360,6 +387,8 @@ public class Enemy : MonoBehaviour
         all.Remove(this);
         Revolver.Shot -= OnShot;
         body.enabled = false;
+        flesh.Dead = true;
+        poolAt = Time.time + 1.1f;                          // 다 넘어진 뒤에 그 아래로 고인다
         if (agent != null) agent.enabled = false;
         Play(DieState, 0.06f, true);
         Died?.Invoke(this);
@@ -368,6 +397,11 @@ public class Enemy : MonoBehaviour
     // 누워 있다가 땅속으로 가라앉아 사라진다
     void Sink()
     {
+        if (poolAt > 0f && Time.time > poolAt)
+        {
+            poolAt = -1f;
+            Juice.Pool(Juice.Kind.Blood, flesh.Middle, 1.35f, 6f);
+        }
         if (stateTime > LieTime) transform.position += Vector3.down * (0.5f / SinkTime * Time.deltaTime);
         if (stateTime > LieTime + SinkTime) Destroy(gameObject);
     }

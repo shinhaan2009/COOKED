@@ -4,18 +4,18 @@
 # --- 아래는 다시 말을 걸었을 때의 대사입니다. 맨 마지막 부분은 계속 되풀이됩니다.
 # #로 시작하는 줄은 게임에 나오지 않습니다.
 
-Fertilizer Seller (smile): [TEMP] First line of the fertilizer seller.
-Tomatolio: [TEMP] Tomatolio's reply.
-Fertilizer Seller (surprised): [TEMP] Last line of the first talk.
+Fertilizer Seller (smile): Finest fertilizer in town! A fine crop makes a fine dish.
+Tomatolio: Think it'll help me get into a restaurant as good as my brother's?
+Fertilizer Seller (surprised): Well, aiming high, aren't we? Keep growing, kid. That's the spirit!
 ---
-Fertilizer Seller: [TEMP] A short line when you talk again.
+Fertilizer Seller: Good fertilizer, good flavor. That's what they say!
 
 === Korean
 # 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
 # 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
 
-비료 장수 (smile): [임시] 비료 장수의 첫 대사.
-토마톨리오: [임시] 토마톨리오의 대답.
-비료 장수 (surprised): [임시] 첫 대화의 마지막 대사.
+비료 장수 (smile): 마을 최고의 비료일세! 훌륭한 채소가 훌륭한 요리가 되는 법이지.
+토마톨리오: 이걸 먹으면 저도 형처럼 좋은 레스토랑에 갈 수 있을까요?
+비료 장수 (surprised): 허, 목표가 높구먼! 쑥쑥 자라게. 그래야지!
 ---
-비료 장수: [임시] 다시 말을 걸었을 때의 짧은 대사.
+비료 장수: 좋은 비료에서 좋은 맛이 나온다지!

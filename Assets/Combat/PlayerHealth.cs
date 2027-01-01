@@ -32,6 +32,7 @@ public class PlayerHealth : MonoBehaviour
     PlayerStats stats;
     CharacterController controller;
     TomatoFace face;
+    ShotBody flesh;
     Vector3 push;
     float safeUntil = -1f, diedAt;
     bool restarting;
@@ -63,6 +64,7 @@ public class PlayerHealth : MonoBehaviour
         stats = GetComponent<PlayerStats>();
         controller = GetComponent<CharacterController>();
         face = GetComponentInChildren<TomatoFace>();
+        flesh = ShotBody.Add(gameObject, Juice.Kind.Red);
         if (restartPosition is not Vector3 place || restartScene != gameObject.scene.path) return;
         controller.enabled = false;                         // 켜져 있으면 옮긴 자리를 되돌린다
         transform.SetPositionAndRotation(place, Quaternion.Euler(0f, restartYaw, 0f));
@@ -80,6 +82,7 @@ public class PlayerHealth : MonoBehaviour
         push = away.normalized * knockback;
         if (Camera.main != null) CameraKick.Add(Camera.main, HurtKick);
         if (face != null) face.Show(TomatoFace.Expression.Pain, 0.6f);
+        flesh.Slash(from + Vector3.up * 0.95f);
         Hurt?.Invoke(damage);
         if (stats.Get(PlayerStats.Freshness) <= 0f) Die();
     }
@@ -100,6 +103,8 @@ public class PlayerHealth : MonoBehaviour
     {
         IsDead = true;
         diedAt = Time.unscaledTime;
+        flesh.Dead = true;
+        Juice.Pool(Juice.Kind.Red, transform.position - transform.forward * 0.35f, 1.1f, 9f);
         // 조작을 멈춘다. 발을 땅에 고정하는 코드도 꺼야 다리까지 함께 넘어간다
         Stop<PlayerCigar>();
         Stop<PlayerWeapon>();

@@ -2,14 +2,14 @@
 # 한 줄이 대화창 한 번입니다.   이름 (표정): 대사
 # 표정: neutral, smile, smirk, angry, surprised, sad, pain (빼도 됩니다)
 # 줄을 늘리거나 줄여도 됩니다. 말하는 인물을 카메라가 저절로 비춥니다. 이름: Tomatolio, Tomatolus, Diner
-# #로 시작하는 줄은 게임에 나오지 않습니다. [TEMP]는 임시 대사라는 표시입니다.
+# #로 시작하는 줄은 게임에 나오지 않습니다.
 
-Diner: [TEMP] The diner calls the cooks.
-Tomatolio (angry): [TEMP] Tomatolio gets ready to fight.
+Diner: Well, well! Another tomato? Cooks, bring that one to my table!
+Tomatolio (angry): Get away from my brother!
 
 === Korean
 # 여기부터 한국어 대사입니다. 형식은 위와 같고, 이름은 한국어로 써도 됩니다.
 # 이 아래를 비워 두면 한국어로 할 때도 위의 영어 대사가 나옵니다.
 
-손님: [임시] 손님이 요리사들을 부른다.
-토마톨리오 (angry): [임시] 토마톨리오가 싸울 준비를 한다.
+손님: 오호라, 토마토가 또 있군! 요리사들, 저것도 내 식탁으로 가져오게!
+토마톨리오 (angry): 우리 형한테서 떨어져!

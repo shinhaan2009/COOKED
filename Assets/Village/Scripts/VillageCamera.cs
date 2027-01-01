@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 /// 마을 밖 농장처럼 트인 곳에서는 옆으로도 토마토를 따라간다.
 /// 마우스 스크롤로 확대(위)하고 축소(아래)한다. 가까이 갈수록 눈높이가 낮아져 토마토가 화면 가운데에 온다.
 /// Home을 정하면 집 안에서는 방 안에 들어가 비춘다. 집의 벽과 지붕은 숨기지 않는다.
+/// Shops의 가게에 들어가면 짧게 어두워졌다가 가게 안의 구도로 바뀐다.
 /// </summary>
 public class VillageCamera : MonoBehaviour
 {
@@ -61,6 +62,10 @@ public class VillageCamera : MonoBehaviour
     [Tooltip("카메라가 따라 들어갈 집. 비워 두면 쓰지 않는다")]
     [SerializeField] HomeRoom home;
 
+    [Header("가게 안")]
+    [Tooltip("들어갈 수 있는 가게들")]
+    [SerializeField] ShopRoom[] shops = new ShopRoom[0];
+
     // 집을 드나들 때 카메라가 따라 움직이는 시간
     const float HomeSmoothTime = 0.3f;
 
@@ -87,11 +92,17 @@ public class VillageCamera : MonoBehaviour
     float indoors;          // 0이면 밖, 1이면 방 안의 구도
     float indoorsVelocity;
 
+    readonly RoomFade fade = new RoomFade();
+    ShopRoom shop;          // 지금 비추는 가게. 밖이면 null
+
     Vector3 focus;
     Vector3 velocity;
     float zoom;             // 지금 거리
     float targetZoom;       // 스크롤로 정한 거리
     float zoomVelocity;
+
+    /// <summary>카메라가 가게 안을 비추고 있는지</summary>
+    public bool InShop => shop != null;
 
     /// <summary>StopWatching을 부를 때까지 대상과 other를 함께 가까이서 비춘다. 그동안 스크롤은 쓰지 않는다.</summary>
     public void Watch(Transform other, float fromDistance)
@@ -112,14 +123,17 @@ public class VillageCamera : MonoBehaviour
         }
         focus = target.position;
         zoom = targetZoom = distance;
-        if (home != null && TryGetComponent(out lens))
+        if (TryGetComponent(out lens)) outsideView = lens.fieldOfView;
+        if (home != null && lens != null)
         {
-            outsideView = lens.fieldOfView;
             atHome = home.Contains(target.position, false);
             indoors = atHome ? 1f : 0f;
         }
+        ShowShop(ShopAt(target.position));
         Place();
     }
+
+    void OnDisable() => ShowShop(null);
 
     // 대상이 Update에서 움직인 뒤에 따라가야 떨리지 않는다
     void LateUpdate()
@@ -133,12 +147,34 @@ public class VillageCamera : MonoBehaviour
         // 대화 구도에서 돌아올 때도 천천히 물러난다
         zoom = Mathf.SmoothDamp(zoom, watch ? Mathf.Min(watchDistance, targetZoom) : targetZoom, ref zoomVelocity, Mathf.Lerp(zoomSmoothTime, WatchSmoothTime, watch ? 1f : watching * 2f));
         focus = Vector3.SmoothDamp(focus, watch ? (target.position + watched.position) * 0.5f : target.position, ref velocity, Mathf.Lerp(smoothTime, WatchSmoothTime, watch ? 1f : watching));
-        if (lens != null)
+        if (home != null && lens != null)
         {
             atHome = home.Contains(target.position, atHome);
             indoors = Mathf.SmoothDamp(indoors, atHome ? 1f : 0f, ref indoorsVelocity, HomeSmoothTime);
         }
+        // 문을 지나면 완전히 어두워진 순간에 구도를 바꾼다
+        ShopRoom next = ShopAt(target.position);
+        if (fade.Step(next != shop, Time.deltaTime)) ShowShop(next);
         Place();
+    }
+
+    ShopRoom ShopAt(Vector3 point)
+    {
+        foreach (ShopRoom room in shops)
+            if (room != null && room.Contains(point, room == shop)) return room;
+        return null;
+    }
+
+    void ShowShop(ShopRoom next)
+    {
+        if (next == shop) return;
+        if (shop != null) shop.Open(false);
+        shop = next;
+        if (shop != null) shop.Open(true);
+        if (lens != null) lens.fieldOfView = shop != null ? shop.FieldOfView : outsideView;
+        // 밖의 구도에서 끌려오지 않고 바로 자리를 잡는다
+        if (watched == null && target != null) focus = target.position;   // 가게 안에서 게임을 끄면 대상이 먼저 사라진다
+        velocity = Vector3.zero;
     }
 
     // 휠 한 칸을 1로 돌려준다. 위로 굴리면 양수
@@ -153,6 +189,13 @@ public class VillageCamera : MonoBehaviour
 
     void Place()
     {
+        if (shop != null)
+        {
+            shop.Frame(focus, zoom, minDistance, out Vector3 shopEye, out Vector3 shopLook);
+            transform.position = shopEye;
+            transform.LookAt(shopLook);
+            return;
+        }
         // 0이면 가장 확대, 1이면 기본 구도. 기본보다 멀어지면 같은 각도로 물러난다
         float t = Mathf.InverseLerp(Mathf.Min(minDistance, distance - 0.01f), distance, zoom);
         float look = Mathf.Lerp(NearLookHeight + focus.y, lookHeight, t) - WatchLookDown * watching;
@@ -166,7 +209,7 @@ public class VillageCamera : MonoBehaviour
 
         Vector3 eye = new Vector3(side, up, focus.z - zoom);
         Vector3 lookAt = new Vector3(focus.x * lookSide, look, focus.z + lookAhead * t);
-        if (lens != null) EnterHome(ref eye, ref lookAt);
+        if (home != null && lens != null) EnterHome(ref eye, ref lookAt);
         transform.position = eye;
         transform.LookAt(lookAt);
     }
