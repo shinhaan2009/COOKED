@@ -120,6 +120,8 @@ Material:
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0.3
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -127,11 +129,12 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _WorkflowMode: 1
+    - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.35294, g: 0.65882, b: 1.00000, a: 1}
-    - _Color: {r: 0.35294, g: 0.65882, b: 1.00000, a: 1}
-    - _EmissionColor: {r: 0.26583, g: 1.01809, b: 2.60000, a: 1}
+    - _BaseColor: {r: 0.35294, g: 0.65882, b: 1, a: 1}
+    - _Color: {r: 0.35293996, g: 0.65882, b: 1, a: 1}
+    - _EmissionColor: {r: 0.26583, g: 1.01809, b: 2.6, a: 1}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

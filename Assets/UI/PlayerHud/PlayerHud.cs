@@ -67,6 +67,18 @@ public class PlayerHud : MonoBehaviour
         }
     }
 
+    /// <summary>이름과 스탯이 놓인 판.</summary>
+    public Transform Panel => nameText.transform.parent;
+
+    /// <summary>스탯 아래 below번째 자리에, PlayerStats와 상관없는 줄을 하나 만든다. 값은 돌려받은 줄의 Show로 정한다.</summary>
+    public PlayerHudRow AddLine(int below)
+    {
+        PlayerHudRow last = rows[rows.Count - 1];
+        PlayerHudRow row = Instantiate(last, last.transform.parent);
+        ((RectTransform)row.transform).anchoredPosition += Vector2.down * (rowSpacing * below);
+        return row;
+    }
+
     void AddRow()
     {
         PlayerHudRow last = rows[rows.Count - 1];

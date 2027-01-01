@@ -81,6 +81,7 @@ MonoBehaviour:
   mood: 0
   noticeDistance: 3
   maxTurn: 35
+  juice: 2
 --- !u!136 &5300000000000000005
 CapsuleCollider:
   m_ObjectHideFlags: 0

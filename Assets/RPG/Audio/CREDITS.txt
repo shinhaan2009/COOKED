@@ -1,0 +1,4 @@
+의뢰의 소리의 출처. 모두 실제 녹음을 자르고 높낮이를 바꾼 것이고 CC0이라 표기 의무가 없다.
+- Tick, Go, Win, Lose, Coin, Throw, Crunch, Pickup: Kenney (npm game-sound-effects)
+- Squash: OpenGameArt의 CC0 녹음 (npm game-sound-effects)
+- Glass: Freesound의 CC0 녹음 (npm com.mavrodiev.asset-library)

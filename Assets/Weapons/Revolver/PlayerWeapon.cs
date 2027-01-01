@@ -25,6 +25,7 @@ public class PlayerWeapon : MonoBehaviour
     const float AimRange = 80f;
     const float GunSide = 0.55f, GunRise = 0.14f;            // 조준 자세에서 총열이 몸 가운데의 오른쪽, 어깨의 위로 떨어진 거리 (m)
     const float LowHeight = 1f;
+    const float MarkHeight = 0.7f;                           // Mark를 겨누는 높이 (m)
     const float MaxDown = -40f, MaxUp = 45f;                 // 팔이 위아래로 겨눌 수 있는 각도
     const float SteadyAngle = 6f;                            // 몸이 이만큼 안쪽으로 돌아와야 쏜다 (도)
     const float LeadLeft = 18f, LeadRight = 30f;             // 몸이 돌아오기 전에 팔이 먼저 커서를 따라가는 각도
@@ -49,9 +50,22 @@ public class PlayerWeapon : MonoBehaviour
     float raised;                // 0이면 내린 상태, 1이면 다 겨눈 상태
     float sinceShot = 100f;
     bool firePressed;
+    float haste = 1f;
 
     public Revolver Weapon => weapon;
+    /// <summary>쏘는 빠르기의 배율. 무기를 바꿔 들어도 이어진다.</summary>
+    public float Haste
+    {
+        get => haste;
+        set
+        {
+            haste = value;
+            if (weapon != null) weapon.Haste = value;
+        }
+    }
     public bool Aiming { get; private set; }
+    /// <summary>값이 있으면 커서 대신 이 인물의 몸을 겨눈다. 카메라가 다른 곳을 비추는 대치 장면에서 쓴다.</summary>
+    public Transform Mark { get; set; }
 
     void Awake()
     {
@@ -79,7 +93,11 @@ public class PlayerWeapon : MonoBehaviour
     {
         if (weapon != null) Destroy(weapon.gameObject);
         weapon = prefab != null ? Instantiate(prefab) : null;
-        if (weapon != null) weapon.AttachTo(hand);
+        if (weapon != null)
+        {
+            weapon.AttachTo(hand);
+            weapon.Haste = haste;
+        }
 
         animator.SetLayerWeight(carryLayer, weapon != null ? 1f : 0f);
         if (TryGetComponent(out PlayerStats stats)) stats.EquipWeapon(weapon != null ? weapon.Icon : null);
@@ -91,7 +109,7 @@ public class PlayerWeapon : MonoBehaviour
         Aiming = weapon != null && !PlayerControl.Locked && Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
         if (Aiming)
         {
-            target = CursorPoint();
+            target = Mark != null ? Mark.position + Vector3.up * (MarkHeight * Mark.lossyScale.y) : CursorPoint();
             targetYaw = YawTo(target);
             movement.Face(targetYaw);
             // 총을 올리는 중이거나 다음 발이 준비되기 전에 누른 것도 놓치지 않는다

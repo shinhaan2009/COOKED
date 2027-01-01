@@ -15,10 +15,15 @@ public class PlayerHudRow : MonoBehaviour
 
     public void Show(PlayerStats.Stat stat, Color color, bool instant)
     {
-        label.text = Language.Of(stat.name);
+        Show(Language.Of(stat.name), stat.value, stat.max, color, instant);
+    }
+
+    public void Show(string words, float value, float max, Color color, bool instant)
+    {
+        label.text = words;
         fill.color = color;
-        number.text = Mathf.RoundToInt(stat.value).ToString();
-        target = stat.max > 0f ? Mathf.Clamp01(stat.value / stat.max) : 0f;
+        number.text = Mathf.RoundToInt(value).ToString();
+        target = max > 0f ? Mathf.Clamp01(value / max) : 0f;
         if (instant)
         {
             fill.fillAmount = target;

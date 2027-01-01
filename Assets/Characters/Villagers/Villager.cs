@@ -20,6 +20,9 @@ public class Villager : MonoBehaviour
     [Tooltip("발은 그대로 두고 몸만 돌릴 수 있는 각도 (도)")]
     [SerializeField, Range(0f, 60f)] float maxTurn = 35f;
 
+    [Tooltip("총에 맞았을 때 나오는 과즙의 색")]
+    [SerializeField] Juice.Kind juice = Juice.Kind.Red;
+
     static readonly int Talking = Animator.StringToHash("Talking");
     static readonly string[] ShapeNames = { "Smile", "Angry", "Surprised", "Sad" };       // Expression의 순서 (Neutral 제외)
     const float ChangeTime = 0.18f, TurnTime = 0.35f, ForgetMargin = 0.5f;
@@ -44,6 +47,8 @@ public class Villager : MonoBehaviour
     /// <summary>플레이어가 가까이 있어 알아본 상태인가.</summary>
     public bool Noticing => noticing;
     public Transform Player => player;
+    /// <summary>총에 맞는 몸.</summary>
+    public ShotBody Flesh { get; private set; }
     /// <summary>플레이어와 대화 중인가. 대사 사이의 쉬는 동안에도 참이다.</summary>
     public bool Engaged { get; set; }
 
@@ -73,6 +78,7 @@ public class Villager : MonoBehaviour
             enabled = false;
             return;
         }
+        Flesh = ShotBody.Add(gameObject, juice);
         for (int i = 0; i < shapes.Length; i++) shapes[i] = Find(ShapeNames[i]);
         blinkShape = Find("Blink");
         talkShape = Find("Talk");

@@ -75,7 +75,7 @@ public class PromptView : MonoBehaviour
     }
 
     bool CanUse() => player != null && !PlayerControl.Locked && !screen.Box.JustClosed && Time.timeScale > 0f
-        && (life == null || !life.IsDead) && (weapon == null || !weapon.Aiming);
+        && !VillageJob.Running && (life == null || !life.IsDead) && (weapon == null || !weapon.Aiming);
 
     Interactable Nearest()
     {

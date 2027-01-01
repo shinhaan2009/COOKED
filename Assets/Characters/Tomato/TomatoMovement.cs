@@ -44,6 +44,8 @@ public class TomatoMovement : MonoBehaviour
     Vector3? stepTo;        // 조작이 잠긴 동안 걸어갈 곳
     float? faceYaw;         // 값이 있으면 이동 방향과 상관없이 이쪽을 바라본다
 
+    /// <summary>이동 속도의 배율.</summary>
+    public float Pace { get; set; } = 1f;
     /// <summary>수평 속도 (m/s).</summary>
     public Vector3 Velocity => velocity;
     /// <summary>이동 방향과 상관없이 정해진 쪽을 바라보는 중인가.</summary>
@@ -73,7 +75,7 @@ public class TomatoMovement : MonoBehaviour
     {
         if (Time.deltaTime <= 0f) return;      // 멈춘 시간에 SmoothDampAngle을 부르면 속도가 NaN이 된다
         Vector3 direction = PlayerControl.Locked ? StepDirection() : ToWorldDirection(ReadInput());
-        velocity = Vector3.MoveTowards(velocity, direction * (faceYaw.HasValue ? moveSpeed * facingSpeed : moveSpeed), acceleration * Time.deltaTime);
+        velocity = Vector3.MoveTowards(velocity, direction * (moveSpeed * Pace * (faceYaw.HasValue ? facingSpeed : 1f)), acceleration * Time.deltaTime);
 
         if (faceYaw.HasValue || direction != Vector3.zero)
         {

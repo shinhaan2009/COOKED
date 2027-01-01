@@ -6,6 +6,7 @@ using UnityEngine.AI;
 /// 주민이 정해진 장소들을 오가게 한다. 도착하면 장소가 향하는 쪽을 보고 잠시 쉬었다가, 비어 있는 다른 장소로 간다.
 /// 가는 길에 플레이어를 만나면 멈춰서 돌아보고, 말하는 동안에는 걷지 않는다. 다른 주민과 마주치면 가끔 서서 이야기한다.
 /// 가까이서 총소리가 나면 놀라 뛰어오르고, 더 가까우면 멀리 달아난다.
+/// 총에 맞으면 맞은 부위에 따라 절뚝이거나 상처를 누르고, 심하면 주저앉았다가 달아난다. 죽지는 않고 시간이 지나면 낫는다.
 /// 씬에 VillageWalkArea가 없으면 제자리에 서 있는다.
 /// </summary>
 [RequireComponent(typeof(Villager))]
@@ -25,6 +26,7 @@ public class VillagerWalk : MonoBehaviour
 
     // Walk 동작을 원래 빠르기로 재생할 때 발이 미끄러지지 않는 이동 속도 (주인공과 같은 걸음)
     const float WalkClipSpeed = 0.833f;
+    const float LeftStance = 0.18f;                        // Walk에서 왼발로 서 있는 가운데 때 (0~1)
     const float TurnSpeed = 130f, Facing = 6f;             // 몸을 돌리는 속도 (도/초), 다 돌았다고 볼 각도
     const float SlowAngle = 25f, StopAngle = 80f;          // 갈 길이 이만큼 옆이면 느려지고, 멈춰서 돈다
     const float Arrived = 0.2f, Acceleration = 2f;
@@ -35,7 +37,9 @@ public class VillagerWalk : MonoBehaviour
     const float HopTime = 0.3f, HopHeight = 0.14f, CalmTime = 12f;
     const float ChatDistance = 1.9f, ChatChance = 0.55f, ChatAgain = 35f, ChatRetry = 6f;
 
-    enum State { Resting, Walking, Greeting, Startled, Chatting }
+    const float DownTime = 9f, TooMuch = 1.3f;             // 주저앉아 있는 시간, 다친 정도의 합이 이보다 크면 주저앉는다
+
+    enum State { Resting, Walking, Greeting, Startled, Chatting, Down }
 
     static readonly int SpeedId = Animator.StringToHash("Speed");
     static readonly List<VillagerWalk> walkers = new List<VillagerWalk>();
@@ -44,19 +48,61 @@ public class VillagerWalk : MonoBehaviour
     Villager villager;
     Animator animator;
     NavMeshAgent agent;
+    HurtPose hurt;
     Transform place;
     State state;
     float speed, stateEnd, nextGreet, waited, stuck;
     float groundY, hopStart = -10f, scaredUntil = -1f;
     Vector3 shotFrom;
     bool running, flees;
+    Transform staring;
     VillagerWalk partner;
     bool leads, myTurn;
     float nextChat, nextLine;
     int linesLeft;
+    float struckAt = -10f;
 
     /// <summary>총소리에 놀라거나 달아나는 중인가.</summary>
-    public bool Upset => running || state == State.Startled;
+    public bool Upset => running || state == State.Startled || state == State.Down;
+
+    /// <summary>하던 일을 멈추고 who를 쳐다본다. null이면 다시 제 할 일을 한다. 총소리에 놀라면 저절로 풀린다.</summary>
+    public void StareAt(Transform who)
+    {
+        if (who != null) EndChat();
+        else if (staring != null) stateEnd = Mathf.Max(stateEnd, Time.time + 1f);
+        staring = who;
+    }
+
+    /// <summary>모두 하던 일을 멈추고 spots에 서서 who를 구경한다. 화면이 어두울 때 부른다.</summary>
+    public static void Gather(IReadOnlyList<Vector3> spots, Transform who)
+    {
+        int next = 0;
+        foreach (VillagerWalk walker in walkers)
+            if (next < spots.Count && walker.WatchFrom(spots[next], who)) next++;
+    }
+
+    /// <summary>구경을 끝내고 제 할 일로 돌아간다.</summary>
+    public static void Disperse()
+    {
+        foreach (VillagerWalk walker in walkers) walker.StareAt(null);
+    }
+
+    bool WatchFrom(Vector3 spot, Transform who)
+    {
+        if (state == State.Down || !NavMesh.SamplePosition(spot, out NavMeshHit hit, 1f, NavMesh.AllAreas)) return false;
+        EndChat();
+        agent.Warp(hit.position);
+        agent.ResetPath();
+        groundY = hit.position.y;
+        transform.position = hit.position;
+        Vector3 way = who.position - hit.position;
+        transform.rotation = Quaternion.LookRotation(new Vector3(way.x, 0f, way.z));
+        speed = 0f;
+        running = false;
+        Rest(1f);
+        staring = who;
+        return true;
+    }
 
     /// <summary>플레이어와 이야기하는 동안 하던 일을 멈추고 마주 보게 한다.</summary>
     public void Engage(bool engaged)
@@ -75,6 +121,8 @@ public class VillagerWalk : MonoBehaviour
     void Start()
     {
         animator = GetComponent<Animator>();
+        hurt = HurtPose.Add(gameObject, LeftStance, armed: false, heals: true);
+        if (villager.Flesh != null) villager.Flesh.Struck += OnStruck;
         if (places.Length < 2 || !NavMesh.SamplePosition(transform.position, out NavMeshHit start, 1.5f, NavMesh.AllAreas))
         {
             enabled = false;
@@ -126,7 +174,15 @@ public class VillagerWalk : MonoBehaviour
             stateEnd = Time.time + Random.Range(2.5f, 4f);
         }
 
-        if (state == State.Startled)
+        if (state == State.Down)
+        {
+            if (!hurt.IsDown)
+            {
+                if (brave) Rest(4f);
+                else Flee();
+            }
+        }
+        else if (state == State.Startled)
         {
             turned = TurnTo(shotFrom - transform.position, Facing);
             if (Time.time > stateEnd)
@@ -135,6 +191,7 @@ public class VillagerWalk : MonoBehaviour
                 else Rest(Random.Range(2f, 5f));
             }
         }
+        else if (staring != null && !running && !villager.Engaged) turned = TurnTo(staring.position - transform.position, Facing);
         else if (state == State.Chatting)
         {
             turned = partner != null ? TurnTo(partner.transform.position - transform.position, Facing) : 0f;
@@ -172,7 +229,7 @@ public class VillagerWalk : MonoBehaviour
                 Vector3 way = agent.desiredVelocity.sqrMagnitude > 0.0001f ? agent.desiredVelocity : agent.steeringTarget - transform.position;
                 turned = TurnTo(way, 0f);
                 float off = Vector3.Angle(transform.forward, new Vector3(way.x, 0f, way.z));
-                goalSpeed = !running && PlayerInFront(way) ? 0f : (running ? RunSpeed : walkSpeed) * Mathf.InverseLerp(StopAngle, SlowAngle, off);
+                goalSpeed = !running && PlayerInFront(way) ? 0f : (running ? RunSpeed : walkSpeed) * hurt.Pace * Mathf.InverseLerp(StopAngle, SlowAngle, off);
                 CheckProgress(goalSpeed);
                 if (!running) LookForChat();
             }
@@ -182,7 +239,7 @@ public class VillagerWalk : MonoBehaviour
         // 제자리에서 돌 때도 발을 옮겨 딛는다
         float pace = Mathf.Max(speed, Mathf.Min(Mathf.Abs(turned) / Time.deltaTime * 0.005f, 0.45f));
         animator.SetFloat(SpeedId, pace > 0.12f ? pace : 0f);
-        animator.speed = Mathf.MoveTowards(animator.speed, pace > 0.12f ? Mathf.Max(pace / WalkClipSpeed, 0.4f) : 1f, Time.deltaTime * 4f);
+        animator.speed = Mathf.MoveTowards(animator.speed, pace > 0.12f ? Mathf.Max(pace / (WalkClipSpeed * hurt.Stride), 0.4f) : 1f, Time.deltaTime * 4f);
     }
 
     void Move(float goalSpeed)
@@ -268,17 +325,37 @@ public class VillagerWalk : MonoBehaviour
         if (agent == null) return;
         float distance = Vector3.Distance(from, transform.position), miss = MissDistance(from, to);
         if (distance > HearShot && miss > FleeHit) return;
+        if (VillageJob.Running && Time.time - struckAt >= 0.1f) return;      // 의뢰의 총소리에는 익숙하다. 맞으면 물론 놀란다
 
         EndChat();
+        staring = null;
         shotFrom = from;
+        if (state == State.Down) return;                    // 주저앉아 있으면 달아나지 못한다
+        bool struck = Time.time - struckAt < 0.1f;
         nextGreet = Time.time + CalmTime;                   // 한동안은 반갑게 멈춰 서지 않는다
-        hopStart = Time.time + Random.Range(0f, 0.08f);
+        if (!struck && hurt.Total < 0.2f) hopStart = Time.time + Random.Range(0f, 0.08f);
         if (running) return;                                // 이미 달아나는 중이면 한 번 더 움찔할 뿐이다
         flees = !brave && (distance < FleeShot || miss < FleeHit);
-        villager.Show(brave ? Villager.Expression.Angry : Villager.Expression.Surprised, brave ? 5f : flees ? 6f : 2.5f);
+        if (!struck) villager.Show(brave ? Villager.Expression.Angry : Villager.Expression.Surprised, brave ? 5f : flees ? 6f : 2.5f);
         state = State.Startled;
         stateEnd = Time.time + (brave ? 3f : Random.Range(0.35f, 0.7f));
         scaredUntil = Time.time + (brave ? 5f : 3f);
+    }
+
+    // ---- 총에 맞음 ----
+    void OnStruck(ShotBody.Wound wound)
+    {
+        struckAt = Time.time;
+        EndChat();
+        shotFrom = transform.position - wound.direction * 5f;
+        villager.Talk(0f);
+        villager.Show(Villager.Expression.Sad, 14f);
+        hurt.Hurt(wound, 1f);
+        if (!enabled || (!hurt.BothLegs && hurt.Total < TooMuch)) return;
+        hurt.Collapse(DownTime);
+        running = false;
+        state = State.Down;
+        Juice.Pool(villager.Flesh.Kind, transform.position, 0.95f, 8f);
     }
 
     // 총알이 지나간 선에서 떨어진 거리
